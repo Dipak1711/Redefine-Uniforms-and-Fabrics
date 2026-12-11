@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, GraduationCap, Layers, Phone, Plus, Search, Users } from 'lucide-react'
+import {
+  CalendarDays,
+  GraduationCap,
+  Layers,
+  LayoutGrid,
+  Phone,
+  Plus,
+  Search,
+  Table2,
+  Users,
+} from 'lucide-react'
 import { useStore } from '@/store/StoreContext'
 import { locName, salesBySchool, schoolName } from '@/store/selectors'
 import type { SchoolModel } from '@/types'
@@ -11,12 +21,28 @@ import { Badge, BILL_TONE } from '@/components/ui/Badge'
 import { TextField } from '@/components/ui/Field'
 import { Empty, Segmented, Stat } from '@/components/ui/Bits'
 import { EmptyRow, Table, Td, Tfoot, Th, Tr } from '@/components/ui/Table'
-import { sum } from '@/lib/utils'
+import { cn, sum } from '@/lib/utils'
 
 export default function Schools() {
   const { data } = useStore()
   const [search, setSearch] = useState('')
   const [modelFilter, setModelFilter] = useState<'all' | SchoolModel>('all')
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>(() => {
+    try {
+      return localStorage.getItem('ruf-schools-view') === 'table' ? 'table' : 'grid'
+    } catch {
+      return 'grid'
+    }
+  })
+
+  function changeView(next: 'grid' | 'table') {
+    setViewMode(next)
+    try {
+      localStorage.setItem('ruf-schools-view', next)
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const perSchool = salesBySchool(data)
   const totalStudents = sum(data.schools.map((s) => s.students))
@@ -75,25 +101,150 @@ export default function Schools() {
             prefixIcon={<Search className="size-4" />}
             wrapClass="w-full sm:w-72"
           />
-          <Segmented
-            value={modelFilter}
-            onChange={setModelFilter}
-            options={[
-              { value: 'all', label: 'All' },
-              { value: 'B2B', label: 'B2B Bulk' },
-              { value: 'SHOWROOM', label: 'Showroom' },
-              { value: 'CAMP', label: 'Camp' },
-            ]}
-          />
+          <div className="flex flex-wrap items-center gap-2.5 max-sm:w-full max-sm:justify-between">
+            <Segmented
+              value={modelFilter}
+              onChange={setModelFilter}
+              options={[
+                { value: 'all', label: 'All' },
+                { value: 'B2B', label: 'B2B Bulk' },
+                { value: 'SHOWROOM', label: 'Showroom' },
+                { value: 'CAMP', label: 'Camp' },
+              ]}
+              className="max-sm:flex-1"
+            />
+            <div
+              role="group"
+              aria-label="View format"
+              className="inline-flex items-center gap-1 rounded-xl bg-slate-100 p-1"
+            >
+              <button
+                type="button"
+                onClick={() => changeView('grid')}
+                aria-label="Card grid view"
+                aria-pressed={viewMode === 'grid'}
+                title="Card view"
+                className={cn(
+                  'grid size-9 place-items-center rounded-lg transition-all duration-150',
+                  viewMode === 'grid'
+                    ? 'bg-white text-ink-900 shadow-card'
+                    : 'text-slate-500 hover:text-ink-800',
+                )}
+              >
+                <LayoutGrid className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => changeView('table')}
+                aria-label="Table view"
+                aria-pressed={viewMode === 'table'}
+                title="Table view"
+                className={cn(
+                  'grid size-9 place-items-center rounded-lg transition-all duration-150',
+                  viewMode === 'table'
+                    ? 'bg-white text-ink-900 shadow-card'
+                    : 'text-slate-500 hover:text-ink-800',
+                )}
+              >
+                <Table2 className="size-4" />
+              </button>
+            </div>
+          </div>
         </div>
-        <CardBody>
-          {filteredSchools.length === 0 ? (
+        {filteredSchools.length === 0 ? (
+          <CardBody>
             <Empty
               title="No matching schools"
               sub="Clear the search or switch model filter to see all school tie-ups."
               icon={<GraduationCap className="size-6" />}
             />
-          ) : (
+          </CardBody>
+        ) : viewMode === 'table' ? (
+          <Table minWidth={820}>
+            <thead>
+              <tr>
+                <Th>School</Th>
+                <Th>Model</Th>
+                <Th>Contact</Th>
+                <Th>Camp days</Th>
+                <Th num>Items</Th>
+                <Th num>Students</Th>
+                <Th num>Billed</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSchools.map((s) => {
+                const stat = perSchool.find((p) => p.id === s.id)
+                const skus = data.items.filter((i) => i.schoolId === s.id).length
+                return (
+                  <Tr key={s.id}>
+                    <Td>
+                      <p className="font-semibold text-ink-900">{s.name}</p>
+                      <p className="text-[11.5px] text-slate-500">
+                        <span className="font-semibold text-ink-600">{s.code}</span> · {s.city}
+                      </p>
+                    </Td>
+                    <Td>
+                      <Badge tone={BILL_TONE[s.model]}>{BILL_SHORT[s.model]}</Badge>
+                    </Td>
+                    <Td>
+                      <p className="font-medium text-ink-900">{s.contact || '—'}</p>
+                      {s.phone ? <p className="text-[11.5px] text-slate-500">{s.phone}</p> : null}
+                    </Td>
+                    <Td className="text-slate-600">
+                      {s.campDates ? (
+                        <span className="inline-flex items-center gap-1.5 font-medium text-gold-700">
+                          <CalendarDays className="size-3.5 text-gold-500" />
+                          {s.campDates}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </Td>
+                    <Td num className={skus === 0 ? 'text-slate-400' : 'font-medium'}>
+                      {skus}
+                    </Td>
+                    <Td num className="font-medium text-ink-900">
+                      {fmtQty(s.students)}
+                    </Td>
+                    <Td num className="font-bold text-ink-900">
+                      {money(stat?.amount ?? 0)}
+                    </Td>
+                  </Tr>
+                )
+              })}
+            </tbody>
+            <Tfoot>
+              <tr>
+                <Td className="font-bold text-ink-900" colSpan={4}>
+                  Total ({plural(filteredSchools.length, 'school')})
+                </Td>
+                <Td num className="font-bold text-ink-900">
+                  {fmtQty(
+                    sum(
+                      filteredSchools.map(
+                        (s) => data.items.filter((i) => i.schoolId === s.id).length,
+                      ),
+                    ),
+                  )}
+                </Td>
+                <Td num className="font-bold text-ink-900">
+                  {fmtQty(sum(filteredSchools.map((s) => s.students)))}
+                </Td>
+                <Td num className="font-bold text-ink-900">
+                  {money(
+                    sum(
+                      filteredSchools.map(
+                        (s) => perSchool.find((p) => p.id === s.id)?.amount ?? 0,
+                      ),
+                    ),
+                  )}
+                </Td>
+              </tr>
+            </Tfoot>
+          </Table>
+        ) : (
+          <CardBody>
             <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
               {filteredSchools.map((s) => {
                 const stat = perSchool.find((p) => p.id === s.id)
@@ -162,8 +313,8 @@ export default function Schools() {
                 )
               })}
             </div>
-          )}
-        </CardBody>
+          </CardBody>
+        )}
       </Card>
 
       <Card>

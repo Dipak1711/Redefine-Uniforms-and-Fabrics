@@ -136,29 +136,39 @@ export default function Dashboard() {
           sub="Fabric purchase → dyeing / stitching → godown → school allocation → billing"
           icon={<Scissors className="size-[18px]" />}
         />
-        <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
-          {pipeline.map((p) => (
-            <Link
-              key={p.n}
-              to={p.to}
-              className="group relative flex flex-col gap-1 p-4 transition-all hover:bg-ink-50/40"
-            >
-                <span
-                  className={`absolute right-3.5 top-3.5 grid size-5 place-items-center rounded-full text-[10.5px] font-bold ring-1 ring-inset ${p.badgeClass}`}
-                >
-                  {p.n}
-                </span>
-                  <p.icon className={`size-[18px] ${p.iconClass}`} />
-                  <p className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
-                    {p.label}
-                  </p>
-                  <p className="tnum font-display text-[21px] font-semibold text-ink-900">{p.value}</p>
-                  <p className="text-[11.5px] text-slate-500">{p.sub}</p>
-                  <ArrowRight className="mt-1 size-3.5 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-ink-500" />
-                </Link>
-          ))}
-              </div>
-            </Card>
+        <CardBody className="p-3 sm:p-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-3">
+            {pipeline.map((p, idx) => (
+              <Link
+                key={p.n}
+                to={p.to}
+                className={`group flex flex-col gap-1 rounded-xl border border-slate-200/80 bg-slate-50/55 p-3 transition-all duration-150 hover:-translate-y-0.5 hover:border-ink-200 hover:bg-white hover:shadow-card sm:p-3.5 ${
+                  idx === pipeline.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <p.icon className={`size-[17px] shrink-0 ${p.iconClass}`} />
+                    <span
+                      className={`grid size-5 place-items-center rounded-full text-[10px] font-bold ring-1 ring-inset ${p.badgeClass}`}
+                    >
+                      {p.n}
+                    </span>
+                  </span>
+                  <ArrowRight className="size-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-500" />
+                </div>
+                <p className="mt-1.5 text-[10px] font-bold uppercase leading-snug tracking-[0.06em] text-slate-500">
+                  {p.label}
+                </p>
+                <p className="tnum font-display text-[19px] leading-tight font-semibold text-ink-900 sm:text-[21px]">
+                  {p.value}
+                </p>
+                <p className="text-[11px] leading-snug text-slate-500">{p.sub}</p>
+              </Link>
+            ))}
+          </div>
+        </CardBody>
+      </Card>
 
       {/* Billing trend + channel split */ }
             < div className = "grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" >

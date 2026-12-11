@@ -7,7 +7,9 @@ import {
   Plus,
   Search,
   ShoppingCart,
+  Sparkles,
   Trash2,
+  X,
   Zap,
 } from 'lucide-react'
 import { useStore } from '@/store/StoreContext'
@@ -50,10 +52,24 @@ export default function Billing() {
   const [payMode, setPayMode] = useState<PayMode>('Cash')
   const [note, setNote] = useState('')
   const [saved, setSaved] = useState<Invoice | null>(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [activeIdx, setActiveIdx] = useState(-1)
 
   const searchRef = useRef<HTMLInputElement>(null)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     searchRef.current?.focus()
+  }, [])
+
+  // Close search dropdown on outside click
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
   }, [])
 
   // Follow the location the user picked in the top bar.
@@ -65,13 +81,124 @@ export default function Billing() {
 
   /* ---------------- item picker ---------------- */
   const pickable = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return data.items
       .filter((i) => (needsSchool || schoolId ? i.schoolId === schoolId : true))
       .filter((i) => (size === 'all' ? true : i.size === size))
-      .filter((i) => (q ? `${i.name} ${i.size}`.toLowerCase().includes(q) : true))
+      .filter((i) => {
+        if (tokens.length === 0) return true
+        const hay = `${i.name} size ${i.size} ${i.hsn}`.toLowerCase()
+        return tokens.every((t) => hay.includes(t))
+      })
       .map((i) => ({ item: i, onHand: stockAt(i, activeLoc.id) }))
   }, [data.items, needsSchool, schoolId, size, search, activeLoc.id])
+
+  /* ---------------- related product recommendations ---------------- */
+  const recommendations = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    const inCartIds = new Set(cart.map((c) => c.itemId))
+    const matchIds = new Set(q ? pickable.map((p) => p.item.id) : [])
+
+    // Anchor items: either current search matches or items already in cart
+    const anchorItems = q
+      ? pickable.map((p) => p.item)
+      : cart
+          .map((c) => data.items.find((i) => i.id === c.itemId))
+          .filter((x): x is (typeof data.items)[number] => Boolean(x))
+
+    if (anchorItems.length === 0 && size === 'all') return []
+
+    const anchorSizes = new Set(
+      size !== 'all' ? [size] : anchorItems.slice(0, 3).map((i) => i.size),
+    )
+    const anchorNames = new Set(anchorItems.map((i) => i.name))
+    const anchorIds = new Set(anchorItems.map((i) => i.id))
+
+    // Co-purchase frequency from past invoices
+    const coScore = new Map<string, number>()
+    for (const inv of data.invoices) {
+      const ids = inv.lines.map((l) => l.itemId)
+      if (ids.some((id) => anchorIds.has(id))) {
+        for (const id of ids) {
+          if (!anchorIds.has(id)) coScore.set(id, (coScore.get(id) ?? 0) + 1)
+        }
+      }
+    }
+
+    // Check if any matched item is out of stock -> suggest nearby sizes of same product
+    const outOfStockNames = new Set(
+      pickable.filter((p) => p.onHand <= 0).map((p) => p.item.name),
+    )
+
+    const schoolPool = data.items.filter((i) =>
+      needsSchool || schoolId ? i.schoolId === schoolId : true,
+    )
+
+    const scored: { item: (typeof data.items)[number]; onHand: number; reason: string; score: number }[] = []
+
+    for (const item of schoolPool) {
+      const onHand = stockAt(item, activeLoc.id)
+      if (onHand <= 0) continue
+      if (inCartIds.has(item.id)) continue
+      if (matchIds.has(item.id)) continue
+
+      let score = 0
+      let reason = ''
+
+      // 1. Alternate available size for an out-of-stock match
+      if (outOfStockNames.has(item.name)) {
+        score += 90
+        reason = `In stock · Size ${item.size}`
+      }
+
+      // 2. Complementary garment in the exact same size (uniform set pairing)
+      if (!anchorNames.has(item.name) && anchorSizes.has(item.size)) {
+        const targetSize = [...anchorSizes][0]
+        score += 75
+        if (!reason) reason = `Pairs in Size ${targetSize}`
+      } else if (!anchorNames.has(item.name) && anchorItems.length > 0) {
+        score += 20
+        if (!reason) reason = 'Same school set'
+      }
+
+      // 3. Co-purchased in past bills
+      const co = coScore.get(item.id) ?? 0
+      if (co > 0) {
+        score += 40 + co * 10
+        reason = 'Often bought together'
+      }
+
+      if (score > 0) {
+        scored.push({ item, onHand, reason, score })
+      }
+    }
+
+    // Deduplicate by garment name when many sizes match so recommendations are diverse
+    scored.sort((a, b) => b.score - a.score || b.onHand - a.onHand)
+    const seenGarment = new Set<string>()
+    const diverse: typeof scored = []
+    for (const entry of scored) {
+      if (seenGarment.has(entry.item.name) && diverse.length >= 2) continue
+      seenGarment.add(entry.item.name)
+      diverse.push(entry)
+      if (diverse.length >= 4) break
+    }
+    return diverse
+  }, [search, pickable, cart, data.items, data.invoices, needsSchool, schoolId, size, activeLoc.id])
+
+  const dropdownItems = useMemo(() => {
+    const q = search.trim()
+    const matches = q ? pickable.filter((p) => p.onHand > 0).slice(0, 5) : []
+    return [
+      ...matches.map((m) => ({ kind: 'match' as const, item: m.item, onHand: m.onHand, reason: '' })),
+      ...recommendations.map((r) => ({
+        kind: 'rec' as const,
+        item: r.item,
+        onHand: r.onHand,
+        reason: r.reason,
+      })),
+    ]
+  }, [search, pickable, recommendations])
 
   const sizes = useMemo(
     () => [...new Set(data.items.filter((i) => i.schoolId === schoolId).map((i) => i.size))].sort(),
@@ -201,7 +328,7 @@ export default function Billing() {
     <div className="grid items-start gap-4 pb-24 xl:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)] xl:pb-0">
       {/* ================= LEFT: picker ================= */}
       <div className="flex flex-col gap-4">
-        <Card>
+        <Card className="overflow-visible">
           <CardBody className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Segmented
@@ -218,7 +345,7 @@ export default function Billing() {
               </Badge>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
               <SelectField
                 label={needsSchool ? 'School (required)' : 'School uniform set'}
                 value={schoolId}
@@ -234,23 +361,185 @@ export default function Billing() {
                 ))}
               </SelectField>
 
-              <TextField
-                ref={searchRef}
-                label="Find item — type and press Enter"
-                placeholder="shirt, pant, size 28…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && pickable.length > 0) {
-                    const first = pickable.find((p) => p.onHand > 0)
-                    if (first) {
-                      addItem(first.item.id)
-                      setSearch('')
+              <div ref={searchBoxRef} className="relative">
+                <TextField
+                  ref={searchRef}
+                  label="Find item — type and press Enter"
+                  placeholder="shirt, pant, size 28…"
+                  value={search}
+                  onFocus={() => setDropdownOpen(true)}
+                  onChange={(e) => {
+                    setSearch(e.target.value)
+                    setDropdownOpen(true)
+                    setActiveIdx(-1)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' && dropdownItems.length > 0) {
+                      e.preventDefault()
+                      setDropdownOpen(true)
+                      setActiveIdx((prev) => (prev + 1) % dropdownItems.length)
+                      return
                     }
+                    if (e.key === 'ArrowUp' && dropdownItems.length > 0) {
+                      e.preventDefault()
+                      setDropdownOpen(true)
+                      setActiveIdx((prev) => (prev <= 0 ? dropdownItems.length - 1 : prev - 1))
+                      return
+                    }
+                    if (e.key === 'Escape') {
+                      setDropdownOpen(false)
+                      setActiveIdx(-1)
+                      return
+                    }
+                    if (e.key === 'Enter') {
+                      if (activeIdx >= 0 && dropdownItems[activeIdx]) {
+                        e.preventDefault()
+                        addItem(dropdownItems[activeIdx].item.id)
+                        setSearch('')
+                        setActiveIdx(-1)
+                        return
+                      }
+                      if (pickable.length > 0) {
+                        const first = pickable.find((p) => p.onHand > 0)
+                        if (first) {
+                          addItem(first.item.id)
+                          setSearch('')
+                          setActiveIdx(-1)
+                        }
+                      }
+                    }
+                  }}
+                  prefixIcon={<Search className="size-4" />}
+                  suffix={
+                    search ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearch('')
+                          setActiveIdx(-1)
+                          searchRef.current?.focus()
+                        }}
+                        className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 hover:text-ink-700"
+                      >
+                        <X className="size-3" />
+                        Clear
+                      </button>
+                    ) : null
                   }
-                }}
-              prefixIcon={<Search className="size-4" />}
-              />
+                />
+
+                {dropdownOpen && search.trim().length > 0 ? (
+                  <div className="anim-pop scroll-slim absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-[340px] overflow-y-auto rounded-xl border border-slate-200/95 bg-white p-1.5 shadow-float">
+                    {search.trim().length > 0 ? (
+                      <div>
+                        <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                          Matching items
+                        </p>
+                        {pickable.filter((p) => p.onHand > 0).length === 0 ? (
+                          <p className="px-2.5 py-2 text-[12px] text-slate-500">
+                            No in-stock match for “{search.trim()}”.
+                          </p>
+                        ) : (
+                          pickable
+                            .filter((p) => p.onHand > 0)
+                            .slice(0, 5)
+                            .map((m, idx) => {
+                              const isHighlighted = activeIdx === idx
+                              return (
+                                <button
+                                  key={m.item.id}
+                                  type="button"
+                                  onClick={() => {
+                                    addItem(m.item.id)
+                                    setSearch('')
+                                    setActiveIdx(-1)
+                                    searchRef.current?.focus()
+                                  }}
+                                  className={cn(
+                                    'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                                    isHighlighted ? 'bg-ink-50' : 'hover:bg-slate-50',
+                                  )}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate text-[13px] font-semibold text-ink-900">
+                                      {m.item.name}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500">
+                                      Size {m.item.size} · {m.onHand} pcs available
+                                    </p>
+                                  </div>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <span className="tnum text-[12.5px] font-bold text-ink-900">
+                                      {money(m.item.price)}
+                                    </span>
+                                    <span className="grid size-6 place-items-center rounded-md bg-gold-100 text-gold-800">
+                                      <Plus className="size-3.5" />
+                                    </span>
+                                  </div>
+                                </button>
+                              )
+                            })
+                        )}
+                      </div>
+                    ) : null}
+
+                    {recommendations.length > 0 ? (
+                      <div
+                        className={cn(
+                          search.trim().length > 0 && 'mt-1.5 border-t border-slate-100 pt-1.5',
+                        )}
+                      >
+                        <p className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-ink-600">
+                          <Sparkles className="size-3 text-gold-500" />
+                          Related product recommendations
+                        </p>
+                        {recommendations.map((r, rIdx) => {
+                          const matchCount = search.trim()
+                            ? pickable.filter((p) => p.onHand > 0).slice(0, 5).length
+                            : 0
+                          const isHighlighted = activeIdx === matchCount + rIdx
+                          return (
+                            <button
+                              key={r.item.id}
+                              type="button"
+                              onClick={() => {
+                                addItem(r.item.id)
+                                searchRef.current?.focus()
+                              }}
+                              className={cn(
+                                'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                                isHighlighted ? 'bg-gold-50' : 'hover:bg-gold-50/60',
+                              )}
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <p className="truncate text-[13px] font-semibold text-ink-900">
+                                    {r.item.name}
+                                  </p>
+                                  <span className="shrink-0 rounded-full bg-ink-50 px-1.5 py-0.5 text-[10px] font-semibold text-ink-600">
+                                    {r.reason}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-slate-500">
+                                  Size {r.item.size} · {r.onHand} pcs in stock
+                                </p>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-2">
+                                <span className="tnum text-[12.5px] font-bold text-ink-900">
+                                  {money(r.item.price)}
+                                </span>
+                                <span className="grid size-6 place-items-center rounded-md bg-ink-50 text-ink-700">
+                                  <Plus className="size-3.5" />
+                                </span>
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             </div>
 
             {sizes.length > 0 ? (
@@ -276,21 +565,23 @@ export default function Billing() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card className="flex flex-col">
           <CardHead
             title="Tap an item to add it"
             sub={`${pickable.length} items · stock shown for ${activeLoc?.name}`}
             icon={<Zap className="size-[18px]" />}
           />
-          <CardBody>
+          <CardBody className="scroll-slim h-[360px] overflow-y-auto overscroll-contain sm:h-[430px] xl:h-[460px]">
             {pickable.length === 0 ? (
-              <Empty
-                title="No items match"
-                sub="Clear the search or pick another size. New uniform items are added in Godown Stock."
-                icon={<Search className="size-6" />}
-              />
+              <div className="grid h-full place-items-center">
+                <Empty
+                  title="No items match"
+                  sub="Clear the search or pick another size. New uniform items are added in Godown Stock."
+                  icon={<Search className="size-6" />}
+                />
+              </div>
             ) : (
-              <div className="scroll-slim grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:max-h-[460px] xl:overflow-y-auto xl:pr-1">
+              <div className="grid grid-cols-2 gap-2.5 pt-0.5 sm:grid-cols-3 lg:grid-cols-4">
                 {pickable.map(({ item, onHand }) => {
                   const out = onHand <= 0
                   const inCart = cart.find((c) => c.itemId === item.id)?.qty ?? 0

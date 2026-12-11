@@ -198,7 +198,7 @@ export default function Billing() {
   })
 
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)]">
+    <div className="grid items-start gap-4 pb-24 xl:grid-cols-[minmax(0,1.6fr)_minmax(330px,1fr)] xl:pb-0">
       {/* ================= LEFT: picker ================= */}
       <div className="flex flex-col gap-4">
         <Card>
@@ -208,8 +208,8 @@ export default function Billing() {
                 value={type}
                 onChange={setType}
                 options={[
-                  { value: 'B2B', label: 'B2B — School bulk' },
-                  { value: 'SHOWROOM', label: 'Showroom retail' },
+                  { value: 'B2B', label: 'B2B bulk' },
+                  { value: 'SHOWROOM', label: 'Showroom' },
                   { value: 'CAMP', label: 'School camp' },
                 ]}
               />
@@ -293,7 +293,7 @@ export default function Billing() {
                 icon={<Search className="size-6" />}
               />
             ) : (
-              <div className="scroll-slim grid max-h-[460px] grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="scroll-slim grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:max-h-[460px] xl:overflow-y-auto xl:pr-1">
                 {pickable.map(({ item, onHand }) => {
                   const out = onHand <= 0
                   const inCart = cart.find((c) => c.itemId === item.id)?.qty ?? 0
@@ -345,7 +345,7 @@ export default function Billing() {
       </div>
 
       {/* ================= RIGHT: cart ================= */}
-      <div className="flex flex-col gap-4 xl:sticky xl:top-[88px]">
+      <div id="bill-cart" className="flex scroll-mt-4 flex-col gap-4 xl:sticky xl:top-[88px]">
         <Card>
           <CardHead
             title={`${BILL_SHORT[type]} bill`}
@@ -474,7 +474,7 @@ export default function Billing() {
                       className="tnum h-8 w-20 rounded-lg border border-slate-200 px-2 text-right text-[13px]"
                     />
 
-                    <span className="tnum w-[5.5rem] text-right text-[13px] font-bold text-ink-900">
+                    <span className="tnum ml-auto w-[5.5rem] text-right text-[13px] font-bold text-ink-900">
                       {money(l.qty * l.rate)}
                     </span>
                   </div>
@@ -542,6 +542,26 @@ export default function Billing() {
         </Card>
       </div>
 
+      {/* Phones & tablets: running total pinned to the bottom, one tap to the bill */}
+      {lines.length > 0 ? (
+        <div className="no-print anim-rise fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-3.5 py-3 shadow-float backdrop-blur xl:hidden">
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              {pieces} pcs · {lines.length} line{lines.length === 1 ? '' : 's'}
+            </p>
+            <p className="tnum font-display text-[20px] font-bold text-ink-900">{money(total)}</p>
+          </div>
+          <Button
+            variant="gold"
+            size="lg"
+            onClick={() =>
+              document.getElementById('bill-cart')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          >
+            Review bill
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -32,7 +32,7 @@ export function AppShell() {
 
       {menuOpen ? (
         <div
-          className="no-print anim-fade fixed inset-0 z-30 bg-ink-950/50 lg:hidden"
+          className="no-print anim-fade fixed inset-0 z-[35] bg-ink-950/50 lg:hidden"
           onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
@@ -40,7 +40,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMenuOpen(true)} />
-        <main key={pathname} className="anim-rise flex-1 px-4 pb-14 pt-5 sm:px-6">
+        <main key={pathname} className="anim-rise min-w-0 flex-1 px-3.5 pb-14 pt-4 sm:px-6 sm:pt-5">
           <Outlet />
         </main>
       </div>

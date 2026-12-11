@@ -40,7 +40,7 @@ export function FormPage({
       <Card>
         <CardHead title={title} sub={sub} icon={icon} />
         <CardBody className="flex flex-col gap-4">{children}</CardBody>
-        <footer className="flex flex-wrap items-center justify-end gap-2.5 rounded-b-xl2 border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 sm:px-5">
+        <footer className="flex items-center justify-end gap-2.5 rounded-b-xl2 border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 max-sm:[&>*]:flex-1 sm:px-5">
           {footer}
         </footer>
       </Card>

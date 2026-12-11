@@ -84,7 +84,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat
           label="Stock value on hand"
           value={moneyShort(s.stockValue)}
@@ -169,13 +169,13 @@ export default function Dashboard() {
                 }
               />
             ) : (
-              <div className="flex h-[210px] items-end gap-2.5">
+              <div className="flex h-[210px] items-end gap-1.5 sm:gap-2.5">
                 {week.map((d) => {
                   const max = Math.max(1, ...week.map((x) => x.amount))
                   const h = Math.max(3, (d.amount / max) * 100)
                   return (
                     <div key={d.date} className="flex flex-1 flex-col items-center gap-2">
-                      <span className="tnum text-[11px] font-semibold text-ink-800">
+                      <span className="tnum text-[9.5px] font-semibold text-ink-800 sm:text-[11px]">
                         {d.amount > 0 ? moneyShort(d.amount) : ''}
                       </span>
                       <div

@@ -82,7 +82,8 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
       </section>
 
       {/* Lines */}
-      <table className="mt-4 w-full border-collapse text-[11.5px]">
+      <div className="mt-4 overflow-x-auto">
+      <table className="w-full min-w-[480px] border-collapse text-[11.5px]">
         <thead>
           <tr className="bg-slate-100">
             <th className="border-b border-slate-300 px-2 py-2 text-left font-semibold">#</th>
@@ -112,6 +113,7 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
           ))}
         </tbody>
       </table>
+      </div>
 
       {/* Totals */}
       <section className="mt-4 flex flex-wrap justify-between gap-6">

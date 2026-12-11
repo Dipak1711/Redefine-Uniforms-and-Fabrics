@@ -1,6 +1,12 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
+/**
+ * Wide on desktop; on phones (< 768px) every row turns into a stacked card.
+ * Column titles are copied from <thead> onto each cell as data-label, so a page
+ * never has to think about mobile — see the `.rtable` rules in index.css.
+ */
 export function Table({
   children,
   minWidth = 620,
@@ -10,16 +16,41 @@ export function Table({
   minWidth?: number
   className?: string
 }) {
+  const ref = useRef<HTMLTableElement>(null)
+
+  useLayoutEffect(() => {
+    const table = ref.current
+    if (!table) return
+    const heads = Array.from(table.querySelectorAll('thead th')).map(
+      (th) => th.textContent?.trim() ?? '',
+    )
+    table.querySelectorAll('tbody tr').forEach((row) => {
+      Array.from(row.children).forEach((cell, i) => {
+        const td = cell as HTMLTableCellElement
+        td.dataset.label = td.colSpan > 1 ? '' : (heads[i] ?? '')
+      })
+    })
+  })
+
   return (
     <div className={cn('scroll-slim overflow-x-auto', className)}>
-      <table className="w-full border-collapse text-[13px]" style={{ minWidth }}>
+      <table
+        ref={ref}
+        className="rtable w-full border-collapse text-[13px]"
+        style={{ minWidth }}
+      >
         {children}
       </table>
     </div>
   )
 }
 
-export function Th({ className, num, children, ...rest }: ThHTMLAttributes<HTMLTableCellElement> & { num?: boolean }) {
+export function Th({
+  className,
+  num,
+  children,
+  ...rest
+}: ThHTMLAttributes<HTMLTableCellElement> & { num?: boolean }) {
   return (
     <th
       className={cn(
@@ -35,7 +66,12 @@ export function Th({ className, num, children, ...rest }: ThHTMLAttributes<HTMLT
   )
 }
 
-export function Td({ className, num, children, ...rest }: TdHTMLAttributes<HTMLTableCellElement> & { num?: boolean }) {
+export function Td({
+  className,
+  num,
+  children,
+  ...rest
+}: TdHTMLAttributes<HTMLTableCellElement> & { num?: boolean }) {
   return (
     <td
       className={cn(

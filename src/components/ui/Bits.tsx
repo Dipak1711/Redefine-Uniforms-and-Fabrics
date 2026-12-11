@@ -31,7 +31,7 @@ export function Stat({
   return (
     <div
       className={cn(
-        'rounded-xl2 border border-slate-200/80 bg-white p-4 shadow-card',
+        'min-w-0 rounded-xl2 border border-slate-200/80 bg-white p-3.5 shadow-card sm:p-4',
         'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift',
         className,
       )}
@@ -42,11 +42,11 @@ export function Stat({
             {icon}
           </span>
         ) : null}
-        <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-slate-500">
+        <p className="text-[10.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-slate-500 sm:text-[11px] sm:tracking-[0.07em]">
           {label}
         </p>
       </div>
-      <p className="tnum mt-2.5 font-display text-[25px] leading-none font-semibold text-ink-900">
+      <p className="tnum mt-2.5 break-words font-display text-[20px] leading-none font-semibold text-ink-900 sm:text-[25px]">
         {value}
       </p>
       {sub ? <p className="mt-1.5 text-[12px] text-slate-500">{sub}</p> : null}
@@ -69,7 +69,7 @@ export function Segmented<T extends string>({
   return (
     <div
       role="tablist"
-      className={cn('flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1', className)}
+      className={cn('flex w-full gap-1 rounded-xl bg-slate-100 p-1 sm:w-auto', className)}
     >
       {options.map((o) => {
         const active = o.value === value
@@ -81,7 +81,7 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex h-10 items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition-all duration-150',
+              'flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold transition-all duration-150 sm:flex-none sm:px-3.5 sm:text-[13px]',
               active
                 ? 'bg-white text-ink-900 shadow-card'
                 : 'text-slate-500 hover:text-ink-800',

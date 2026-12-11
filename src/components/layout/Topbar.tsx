@@ -19,8 +19,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
   const KindIcon = KIND_ICON[active?.kind ?? 'showroom']
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
+    <header className="no-print z-30 border-b border-slate-200 bg-white sm:sticky sm:top-0 sm:bg-white/95 sm:backdrop-blur">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 px-3.5 py-3 sm:gap-x-4 sm:gap-y-3 sm:px-6">
         <button
           type="button"
           onClick={onMenu}
@@ -30,12 +30,14 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
           <Menu className="size-5" />
         </button>
 
-        <div className="min-w-[10rem] flex-1">
-          <h1 className="text-[19px] font-semibold leading-tight text-ink-900">{meta.title}</h1>
-          <p className="mt-0.5 text-[12.5px] text-slate-500">{meta.sub}</p>
+        <div className="min-w-0 flex-1 sm:min-w-[10rem]">
+          <h1 className="truncate text-[17px] font-semibold leading-tight text-ink-900 sm:text-[19px]">
+            {meta.title}
+          </h1>
+          <p className="mt-0.5 hidden text-[12.5px] text-slate-500 sm:block">{meta.sub}</p>
         </div>
 
-        <div className="flex flex-1 items-end justify-end gap-2.5 sm:flex-none">
+        <div className="flex w-full items-end justify-end gap-2.5 sm:w-auto sm:flex-none">
           <div className="min-w-0 flex-1 sm:w-[230px] sm:flex-none">
             <label
               htmlFor="activeLocation"
@@ -67,10 +69,13 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             </div>
           </div>
 
-          <Link to="/billing" className={buttonClass('gold', 'md')}>
-            <Plus className="size-4" />
-            New Bill
-          </Link>
+          {pathname !== '/billing' ? (
+            <Link to="/billing" className={buttonClass('gold', 'md')}>
+              <Plus className="size-4" />
+              <span className="hidden min-[400px]:inline">New Bill</span>
+              <span className="min-[400px]:hidden">Bill</span>
+            </Link>
+          ) : null}
         </div>
       </div>
     </header>

@@ -819,7 +819,7 @@ export default function Billing() {
 
             <Button variant="gold" size="lg" block onClick={saveBill} disabled={lines.length === 0}>
               Save bill &amp; print
-              <kbd className="ml-1 rounded bg-ink-900/15 px-1.5 py-0.5 text-[11px] font-bold">F9</kbd>
+              <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[11px] font-bold text-white">F9</kbd>
             </Button>
 
             <Notice tone="gold" icon={<CloudOff className="size-4" />}>

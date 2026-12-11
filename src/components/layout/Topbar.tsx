@@ -74,7 +74,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
                     <Plus className="size-4" />
                     <span className="hidden min-[400px]:inline">New Bill</span>
                     <span className="min-[400px]:hidden">Bill</span>
-                    <kbd className="hidden rounded bg-ink-950/15 px-1.5 py-0.5 text-[10px] font-bold text-ink-950 md:inline">
+                    <kbd className="hidden rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold text-white md:inline">
                       F2
                     </kbd>
                   </Link>

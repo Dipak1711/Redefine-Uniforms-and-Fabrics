@@ -1,51 +1,51 @@
 @import 'tailwindcss';
 
 /* ============================================================
-   Design tokens — Atelier Indigo + Warm Saffron + Peacock Teal
+   Design tokens — Royal Violet-Indigo + Sunset Coral + Peacock Teal
    ============================================================ */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink-50: #f0f3ff;
-  --color-ink-100: #e2e8ff;
-  --color-ink-200: #c7d2fe;
-  --color-ink-300: #99a9f8;
-  --color-ink-400: #6b7be8;
-  --color-ink-500: #4f5bd5;
-  --color-ink-600: #3d44b8;
-  --color-ink-700: #2e348a;
-  --color-ink-800: #1e245c;
-  --color-ink-900: #14193d;
-  --color-ink-950: #0c1028;
+  --color-ink-50: #f3f1ff;
+  --color-ink-100: #e7e3ff;
+  --color-ink-200: #d1c9ff;
+  --color-ink-300: #aea0ff;
+  --color-ink-400: #856ef9;
+  --color-ink-500: #6347f5;
+  --color-ink-600: #4f32e0;
+  --color-ink-700: #3d24b8;
+  --color-ink-800: #291a82;
+  --color-ink-900: #18114d;
+  --color-ink-950: #0e0a2e;
 
-  --color-gold-50: #fffbeb;
-  --color-gold-100: #fef3c7;
-  --color-gold-200: #fde68a;
-  --color-gold-300: #fcd34d;
-  --color-gold-400: #f59e0b;
-  --color-gold-500: #d97706;
-  --color-gold-600: #b45309;
-  --color-gold-700: #92400e;
-  --color-gold-800: #78350f;
-  --color-gold-900: #5c280b;
+  --color-gold-50: #fff7ed;
+  --color-gold-100: #ffedd5;
+  --color-gold-200: #fed7aa;
+  --color-gold-300: #fdba74;
+  --color-gold-400: #fb923c;
+  --color-gold-500: #f97316;
+  --color-gold-600: #ea580c;
+  --color-gold-700: #c2410c;
+  --color-gold-800: #9a3412;
+  --color-gold-900: #7c2d12;
 
-  --color-teal-50: #f0fdfa;
-  --color-teal-100: #ccfbf1;
-  --color-teal-500: #14b8a6;
-  --color-teal-600: #0d9488;
-  --color-teal-700: #0f766e;
+  --color-teal-50: #ecfeff;
+  --color-teal-100: #cffafe;
+  --color-teal-500: #06b6d4;
+  --color-teal-600: #0891b2;
+  --color-teal-700: #0e7490;
 
-  --color-maroon-50: #fff1f3;
-  --color-maroon-100: #ffe4e8;
-  --color-maroon-200: #fecdd5;
-  --color-maroon-500: #e11d48;
-  --color-maroon-600: #be123c;
-  --color-maroon-700: #9f1239;
+  --color-maroon-50: #fdf2f8;
+  --color-maroon-100: #fce7f3;
+  --color-maroon-200: #fbcfe8;
+  --color-maroon-500: #ec4899;
+  --color-maroon-600: #db2777;
+  --color-maroon-700: #be185d;
 
-  --shadow-card: 0 1px 2px rgba(20, 25, 61, 0.04), 0 2px 6px rgba(20, 25, 61, 0.04);
-  --shadow-lift: 0 6px 18px rgba(20, 25, 61, 0.08), 0 2px 4px rgba(20, 25, 61, 0.04);
-  --shadow-float: 0 20px 48px rgba(12, 16, 40, 0.22);
+  --shadow-card: 0 1px 2px rgba(24, 17, 77, 0.04), 0 3px 10px rgba(99, 71, 245, 0.05);
+  --shadow-lift: 0 8px 22px rgba(24, 17, 77, 0.09), 0 2px 6px rgba(99, 71, 245, 0.06);
+  --shadow-float: 0 20px 48px rgba(14, 10, 46, 0.24);
 
   --radius-xl2: 14px;
 }
@@ -60,9 +60,10 @@
   }
 
   body {
-    @apply bg-[#f4f6fb] font-sans text-[14px] text-ink-900 antialiased;
-    background-image: radial-gradient(circle at 18% 0%, rgba(79, 91, 213, 0.05), transparent 42%),
-      radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.045), transparent 36%);
+    @apply bg-[#f6f5fc] font-sans text-[14px] text-ink-900 antialiased;
+    background-image: radial-gradient(circle at 14% 0%, rgba(99, 71, 245, 0.075), transparent 42%),
+      radial-gradient(circle at 88% 10%, rgba(249, 115, 22, 0.06), transparent 36%),
+      radial-gradient(circle at 50% 100%, rgba(6, 182, 212, 0.045), transparent 44%);
     background-attachment: fixed;
   }
 
@@ -139,6 +140,34 @@
   animation: ruf-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes ruf-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  animation: ruf-shimmer 0.7s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .anim-fade,
@@ -187,7 +216,7 @@ input[type='number'] {
 }
 
 /* ============================================================
-   Mobile — tables become stacked cards (phones < 768px).
+   Mobile — tables become elevated formatted cards (phones < 768px).
    Cell titles come from the <thead> via data-label (see Table.tsx).
    ============================================================ */
 @media (max-width: 767px) {
@@ -200,21 +229,51 @@ input[type='number'] {
   }
 
   .rtable,
-  .rtable tbody {
+  .rtable tbody,
+  .rtable tfoot {
     display: block;
     width: 100%;
   }
 
-  .rtable tr {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 14px;
-    padding: 12px 16px;
-    border-bottom: 1px solid #e2e8f0;
+  .rtable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    background: linear-gradient(180deg, rgba(243, 241, 255, 0.5), rgba(248, 250, 252, 0.8));
   }
 
-  .rtable tbody tr:last-child {
-    border-bottom: 0;
+  .rtable tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(209, 201, 255, 0.65);
+    border-left: 3.5px solid #6347f5;
+    border-radius: 14px;
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(24, 17, 77, 0.05);
+    animation: ruf-rise 0.22s ease-out both;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .rtable tbody tr:active {
+    transform: scale(0.992);
+  }
+
+  .rtable tfoot {
+    padding: 0 12px 12px;
+    background: rgba(248, 250, 252, 0.8);
+  }
+
+  .rtable tfoot tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 11px 14px;
+    border: 1px solid #d1c9ff;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f3f1ff 0%, #fff7ed 100%);
   }
 
   .rtable td {
@@ -224,16 +283,18 @@ input[type='number'] {
     padding: 0 !important;
     text-align: left !important;
     overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.35;
   }
 
   .rtable td::before {
     content: attr(data-label);
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
     color: #64748b;
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
   }
 
@@ -241,27 +302,45 @@ input[type='number'] {
     content: none;
   }
 
-  /* first cell = the row's title, last cells with no heading = actions */
-  .rtable td:first-child {
+  /* first cell = the card title header */
+  .rtable tbody td:first-child {
     grid-column: 1 / -1;
-    padding-bottom: 6px !important;
-    border-bottom: 1px dashed #e2e8f0 !important;
+    padding-bottom: 9px !important;
+    margin-bottom: 1px;
+    border-bottom: 1px solid #f1f5f9 !important;
   }
 
-  .rtable td:first-child::before {
+  .rtable tbody td:first-child::before {
     content: none;
   }
 
-  .rtable td[data-label=''] {
+  /* trailing cell with no heading = crisp card footer actions */
+  .rtable tbody td[data-label=''] {
     grid-column: 1 / -1;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
+    gap: 8px;
+    padding-top: 9px !important;
+    margin-top: 2px;
+    border-top: 1px solid #f1f5f9 !important;
+  }
+
+  .rtable tbody td[data-label=''] > a,
+  .rtable tbody td[data-label=''] > button {
+    min-height: 36px;
+  }
+
+  .rtable tbody td[data-label='']:empty {
+    display: none;
   }
 
   .rtable td[colspan] {
     display: block;
     grid-column: 1 / -1;
-    text-align: center !important;
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
   }
 }
 

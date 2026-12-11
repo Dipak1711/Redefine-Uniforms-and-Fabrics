@@ -15,11 +15,11 @@ const ICON_TONE: Record<Tone, string> = {
 }
 
 const ACCENT_BAR: Record<Tone, string> = {
-  ink: 'before:bg-gradient-to-r before:from-ink-500 before:to-ink-400',
-  gold: 'before:bg-gradient-to-r before:from-gold-400 before:to-amber-400',
+  ink: 'before:bg-gradient-to-r before:from-ink-500 before:to-teal-500',
+  gold: 'before:bg-gradient-to-r before:from-amber-400 before:via-orange-500 before:to-rose-500',
   green: 'before:bg-gradient-to-r before:from-emerald-500 before:to-teal-400',
-  teal: 'before:bg-gradient-to-r before:from-teal-500 before:to-emerald-400',
-  amber: 'before:bg-gradient-to-r before:from-amber-500 before:to-gold-400',
+  teal: 'before:bg-gradient-to-r before:from-teal-500 before:to-ink-400',
+  amber: 'before:bg-gradient-to-r before:from-amber-500 before:to-orange-500',
   red: 'before:bg-gradient-to-r before:from-rose-500 before:to-maroon-500',
   maroon: 'before:bg-gradient-to-r before:from-maroon-600 before:to-rose-500',
   grey: 'before:bg-slate-300',
@@ -43,10 +43,10 @@ export function Stat({
   return (
     <div
       className={cn(
-        'relative min-w-0 overflow-hidden rounded-xl2 border border-slate-200/85 bg-white p-3.5 shadow-card sm:p-4',
-        'before:absolute before:inset-x-0 before:top-0 before:h-[3px]',
+        'anim-rise relative min-w-0 overflow-hidden rounded-xl2 border border-ink-100/90 bg-white p-3.5 shadow-card sm:p-4',
+        'before:absolute before:inset-x-0 before:top-0 before:h-[3.5px]',
         ACCENT_BAR[tone],
-        'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift',
+        'transition-all duration-200 hover:-translate-y-0.5 hover:border-ink-200 hover:shadow-lift',
         className,
       )}
     >
@@ -83,7 +83,7 @@ export function Segmented<T extends string>({
   return (
     <div
       role="tablist"
-      className={cn('flex w-full gap-1 rounded-xl bg-slate-100 p-1 sm:w-auto', className)}
+      className={cn('flex w-full gap-1 rounded-xl bg-ink-50/90 p-1 ring-1 ring-ink-100 sm:w-auto', className)}
     >
       {options.map((o) => {
         const active = o.value === value
@@ -95,10 +95,10 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold transition-all duration-150 sm:flex-none sm:px-3.5 sm:text-[13px]',
+              'flex h-9.5 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-[12.5px] font-semibold transition-all duration-150 sm:flex-none sm:px-3.5 sm:text-[13px]',
               active
-                ? 'bg-white text-ink-900 shadow-card'
-                : 'text-slate-500 hover:text-ink-800',
+                ? 'bg-gradient-to-r from-ink-500 to-ink-600 text-white shadow-sm'
+                : 'text-ink-700/75 hover:bg-white/70 hover:text-ink-900',
             )}
           >
             {o.icon}

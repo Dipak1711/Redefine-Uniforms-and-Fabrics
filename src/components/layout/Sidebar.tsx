@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils'
     return (
       <aside
         className={cn(
-          'no-print fixed inset-y-0 left-0 z-40 flex flex-col bg-gradient-to-b from-ink-900 via-[#12173a] to-ink-950 text-white',
+          'no-print fixed inset-y-0 left-0 z-40 flex flex-col bg-gradient-to-b from-[#171147] via-[#130e3b] to-[#0b0824] text-white',
           'border-r border-white/10 transition-[transform,width] duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           collapsed ? 'lg:w-[76px]' : 'w-[248px]',
           open ? 'translate-x-0 shadow-float' : '-translate-x-full',
@@ -38,7 +38,7 @@ import { cn } from '@/lib/utils'
               )}
             >
               <div className={cn('flex min-w-0 items-center gap-3', collapsed && 'lg:justify-center')}>
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-gold-300 via-gold-400 to-gold-500 font-display text-[15px] font-bold text-ink-950 shadow-sm">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 font-display text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(249,115,22,0.4)]">
                   RU
                 </span>
                 <div className={cn('min-w-0 leading-tight', collapsed && 'lg:hidden')}>
@@ -130,7 +130,7 @@ import { cn } from '@/lib/utils'
                                 <span
                                   className={cn(
                                     'tnum min-w-5 rounded-full px-1.5 py-0.5 text-center text-[10.5px] font-bold',
-                                    pending > 0 ? 'bg-gold-400 text-ink-950' : 'bg-white/10 text-ink-200',
+                                    pending > 0 ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-xs' : 'bg-white/10 text-ink-200',
                                     collapsed && 'lg:absolute lg:right-1.5 lg:top-1.5 lg:min-w-4 lg:px-1 lg:text-[9px]',
                                   )}
                                 >

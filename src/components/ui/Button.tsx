@@ -6,8 +6,8 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'btn-sheen bg-gradient-to-r from-ink-500 via-ink-600 to-ink-700 text-white shadow-[0_4px_14px_rgba(79,50,224,0.28)] hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(79,50,224,0.36)] active:translate-y-0',
-  gold: 'btn-sheen bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white shadow-[0_4px_14px_rgba(249,115,22,0.32)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(249,115,22,0.42)] active:translate-y-0',
+    'btn-sheen bg-gradient-to-r from-ink-500 via-ink-600 to-ink-700 text-white shadow-[0_4px_14px_rgba(37,99,235,0.28)] hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(37,99,235,0.36)] active:translate-y-0',
+  gold: 'btn-sheen bg-gradient-to-r from-ink-500 via-ink-600 to-ink-700 text-white shadow-[0_4px_14px_rgba(37,99,235,0.32)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(37,99,235,0.42)] active:translate-y-0',
   ghost:
     'bg-white text-ink-800 border border-slate-200/90 hover:-translate-y-0.5 hover:bg-ink-50/70 hover:border-ink-200 hover:text-ink-900 hover:shadow-card active:translate-y-0 shadow-2xs',
   subtle: 'bg-ink-50/70 text-ink-700 hover:bg-ink-100/80 hover:text-ink-900',

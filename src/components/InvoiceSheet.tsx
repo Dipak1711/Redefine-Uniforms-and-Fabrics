@@ -12,7 +12,7 @@ export function InvoiceSheet({ invoice }: { invoice: Invoice }) {
   const isB2B = invoice.type === 'B2B'
 
   return (
-    <article className="mx-auto w-full max-w-[760px] bg-white p-6 text-[12px] leading-relaxed text-ink-950 sm:p-8">
+    <article className="force-light mx-auto w-full max-w-[760px] bg-white p-6 text-[12px] leading-relaxed text-ink-950 sm:p-8">
       {/* Header */}
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink-800 pb-4">
         <div className="min-w-0">

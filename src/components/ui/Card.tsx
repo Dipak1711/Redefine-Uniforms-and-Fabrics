@@ -31,12 +31,12 @@ export function CardHead({
   return (
     <header
       className={cn(
-        'flex flex-wrap items-center gap-3 border-b border-ink-100/70 bg-gradient-to-r from-white via-ink-50/25 to-gold-50/30 px-4 py-3 sm:px-5',
+        'flex flex-wrap items-center gap-3 border-b border-ink-500/15 bg-ink-500/[0.045] px-4 py-3 sm:px-5',
         className,
       )}
     >
       {icon ? (
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-ink-500/12 via-ink-50 to-teal-50 text-ink-600 ring-1 ring-inset ring-ink-200/70">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/60 text-ink-600 ring-1 ring-inset ring-ink-500/20">
           {icon}
         </span>
       ) : null}

@@ -1,51 +1,73 @@
 @import 'tailwindcss';
 
 /* ============================================================
-   Design tokens — Royal Violet-Indigo + Sunset Coral + Peacock Teal
+   Design tokens — Two-tone: royal blue accent + white
    ============================================================ */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink-50: #f3f1ff;
-  --color-ink-100: #e7e3ff;
-  --color-ink-200: #d1c9ff;
-  --color-ink-300: #aea0ff;
-  --color-ink-400: #856ef9;
-  --color-ink-500: #6347f5;
-  --color-ink-600: #4f32e0;
-  --color-ink-700: #3d24b8;
-  --color-ink-800: #291a82;
-  --color-ink-900: #18114d;
-  --color-ink-950: #0e0a2e;
+  --color-ink-50: #eff6ff;
+  --color-ink-100: #dbeafe;
+  --color-ink-200: #bfdbfe;
+  --color-ink-300: #93c5fd;
+  --color-ink-400: #60a5fa;
+  --color-ink-500: #2563eb;
+  --color-ink-600: #1d4ed8;
+  --color-ink-700: #1e40af;
+  --color-ink-800: #1e3a8a;
+  --color-ink-900: #172554;
+  --color-ink-950: #0b1437;
 
-  --color-gold-50: #fff7ed;
-  --color-gold-100: #ffedd5;
-  --color-gold-200: #fed7aa;
-  --color-gold-300: #fdba74;
-  --color-gold-400: #fb923c;
-  --color-gold-500: #f97316;
-  --color-gold-600: #ea580c;
-  --color-gold-700: #c2410c;
-  --color-gold-800: #9a3412;
-  --color-gold-900: #7c2d12;
+  --color-gold-50: var(--color-ink-50);
+  --color-gold-100: var(--color-ink-100);
+  --color-gold-200: var(--color-ink-200);
+  --color-gold-300: var(--color-ink-300);
+  --color-gold-400: var(--color-ink-400);
+  --color-gold-500: var(--color-ink-500);
+  --color-gold-600: var(--color-ink-600);
+  --color-gold-700: var(--color-ink-700);
+  --color-gold-800: var(--color-ink-800);
+  --color-gold-900: var(--color-ink-900);
 
-  --color-teal-50: #ecfeff;
-  --color-teal-100: #cffafe;
-  --color-teal-500: #06b6d4;
-  --color-teal-600: #0891b2;
-  --color-teal-700: #0e7490;
+  --color-amber-50: var(--color-ink-50);
+  --color-amber-100: var(--color-ink-100);
+  --color-amber-200: var(--color-ink-200);
+  --color-amber-300: var(--color-ink-300);
+  --color-amber-400: var(--color-ink-400);
+  --color-amber-500: var(--color-ink-500);
+  --color-amber-600: var(--color-ink-600);
+  --color-amber-700: var(--color-ink-700);
+  --color-amber-800: var(--color-ink-800);
+  --color-amber-900: var(--color-ink-900);
 
-  --color-maroon-50: #fdf2f8;
-  --color-maroon-100: #fce7f3;
-  --color-maroon-200: #fbcfe8;
-  --color-maroon-500: #ec4899;
-  --color-maroon-600: #db2777;
-  --color-maroon-700: #be185d;
+  --color-orange-50: var(--color-ink-50);
+  --color-orange-100: var(--color-ink-100);
+  --color-orange-200: var(--color-ink-200);
+  --color-orange-300: var(--color-ink-300);
+  --color-orange-400: var(--color-ink-400);
+  --color-orange-500: var(--color-ink-500);
+  --color-orange-600: var(--color-ink-600);
+  --color-orange-700: var(--color-ink-700);
+  --color-orange-800: var(--color-ink-800);
+  --color-orange-900: var(--color-ink-900);
 
-  --shadow-card: 0 1px 2px rgba(24, 17, 77, 0.04), 0 3px 10px rgba(99, 71, 245, 0.05);
-  --shadow-lift: 0 8px 22px rgba(24, 17, 77, 0.09), 0 2px 6px rgba(99, 71, 245, 0.06);
-  --shadow-float: 0 20px 48px rgba(14, 10, 46, 0.24);
+  --color-teal-50: var(--color-ink-50);
+  --color-teal-100: var(--color-ink-100);
+  --color-teal-500: var(--color-ink-500);
+  --color-teal-600: var(--color-ink-600);
+  --color-teal-700: var(--color-ink-700);
+
+  --color-maroon-50: var(--color-ink-50);
+  --color-maroon-100: var(--color-ink-100);
+  --color-maroon-200: var(--color-ink-200);
+  --color-maroon-500: var(--color-ink-500);
+  --color-maroon-600: var(--color-ink-600);
+  --color-maroon-700: var(--color-ink-700);
+
+  --shadow-card: 0 1px 2px rgba(23, 37, 84, 0.04), 0 3px 10px rgba(37, 99, 235, 0.05);
+  --shadow-lift: 0 8px 22px rgba(23, 37, 84, 0.09), 0 2px 6px rgba(37, 99, 235, 0.06);
+  --shadow-float: 0 20px 48px rgba(11, 20, 55, 0.24);
 
   --radius-xl2: 14px;
 }
@@ -60,11 +82,8 @@
   }
 
   body {
-    @apply bg-[#f6f5fc] font-sans text-[14px] text-ink-900 antialiased;
-    background-image: radial-gradient(circle at 14% 0%, rgba(99, 71, 245, 0.075), transparent 42%),
-      radial-gradient(circle at 88% 10%, rgba(249, 115, 22, 0.06), transparent 36%),
-      radial-gradient(circle at 50% 100%, rgba(6, 182, 212, 0.045), transparent 44%);
-    background-attachment: fixed;
+    @apply bg-white font-sans text-[14px] text-ink-900 antialiased;
+    background-image: none;
   }
 
   h1,
@@ -216,6 +235,140 @@ input[type='number'] {
 }
 
 /* ============================================================
+   Dark theme — toggled by the .dark class on <html>.
+   Accent shades (ink 400–600) stay put; neutrals, surfaces and
+   tints are remapped so every existing utility flips for free.
+   ============================================================ */
+.dark {
+  color-scheme: dark;
+  --color-white: #0f1726;
+  --color-slate-50: #131d31;
+  --color-slate-100: #18243a;
+  --color-slate-200: #223049;
+  --color-slate-300: #2e3f5c;
+  --color-slate-400: #7d8da6;
+  --color-slate-500: #94a3bb;
+  --color-slate-600: #b1bdd0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+  --color-ink-50: #0f2147;
+  --color-ink-100: #142b5c;
+  --color-ink-200: #1c3d80;
+  --color-ink-300: #2a58b8;
+  --color-ink-700: #93c5fd;
+  --color-ink-800: #bfdbfe;
+  --color-ink-900: #e8f0fb;
+  --color-ink-950: #f4f8fe;
+  --color-emerald-50: #0e2a24;
+  --color-emerald-100: #123a31;
+  --color-emerald-200: #1b5a4a;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-emerald-900: #d1fae5;
+  --color-rose-50: #3a1620;
+  --color-rose-100: #4a1b28;
+  --color-rose-200: #6b2535;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #ffe4e6;
+  --color-amber-50: #33260d;
+  --color-amber-100: #44320f;
+  --color-amber-200: #664a14;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+}
+
+.dark .text-white {
+  color: #fff;
+}
+
+.dark .bg-ink-800 {
+  background-color: #1d4ed8;
+}
+
+.dark .bg-white\/20 {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark .scroll-slim {
+  scrollbar-color: #2e3f5c transparent;
+}
+
+.dark .scroll-slim::-webkit-scrollbar-thumb {
+  background: #2e3f5c;
+  background-clip: content-box;
+}
+
+.dark .rtable tbody tr {
+  background: #131d31 !important;
+  border-color: #223049;
+}
+
+.dark .rtable tbody td:first-child,
+.dark .rtable tbody td[data-label=''] {
+  border-color: #223049 !important;
+}
+
+.dark .rtable tfoot tr {
+  background: #142b5c;
+  border-color: #1c3d80;
+}
+
+.dark .rtable td::before {
+  color: #94a3bb;
+}
+
+/* The printed invoice always stays a white sheet */
+.dark .force-light {
+  color-scheme: light;
+  --color-white: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-ink-50: #eff6ff;
+  --color-ink-100: #dbeafe;
+  --color-ink-200: #bfdbfe;
+  --color-ink-300: #93c5fd;
+  --color-ink-700: #1e40af;
+  --color-ink-800: #1e3a8a;
+  --color-ink-900: #172554;
+  --color-ink-950: #0b1437;
+}
+
+@media print {
+  .dark {
+    color-scheme: light;
+  --color-white: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-ink-50: #eff6ff;
+  --color-ink-100: #dbeafe;
+  --color-ink-200: #bfdbfe;
+  --color-ink-300: #93c5fd;
+  --color-ink-700: #1e40af;
+  --color-ink-800: #1e3a8a;
+  --color-ink-900: #172554;
+  --color-ink-950: #0b1437;
+  }
+}
+
+/* ============================================================
    Mobile — tables become elevated formatted cards (phones < 768px).
    Cell titles come from the <thead> via data-label (see Table.tsx).
    ============================================================ */
@@ -240,7 +393,7 @@ input[type='number'] {
     flex-direction: column;
     gap: 10px;
     padding: 12px;
-    background: linear-gradient(180deg, rgba(243, 241, 255, 0.5), rgba(248, 250, 252, 0.8));
+    background: linear-gradient(180deg, rgba(239, 246, 255, 0.6), #ffffff);
   }
 
   .rtable tbody tr {
@@ -248,11 +401,11 @@ input[type='number'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
     padding: 12px 14px;
-    border: 1px solid rgba(209, 201, 255, 0.65);
-    border-left: 3.5px solid #6347f5;
+    border: 1px solid rgba(191, 219, 254, 0.8);
+    border-left: 3.5px solid #2563eb;
     border-radius: 14px;
     background: #ffffff !important;
-    box-shadow: 0 2px 8px rgba(24, 17, 77, 0.05);
+    box-shadow: 0 2px 8px rgba(23, 37, 84, 0.05);
     animation: ruf-rise 0.22s ease-out both;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
@@ -263,7 +416,7 @@ input[type='number'] {
 
   .rtable tfoot {
     padding: 0 12px 12px;
-    background: rgba(248, 250, 252, 0.8);
+    background: #ffffff;
   }
 
   .rtable tfoot tr {
@@ -271,9 +424,9 @@ input[type='number'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 12px;
     padding: 11px 14px;
-    border: 1px solid #d1c9ff;
+    border: 1px solid #bfdbfe;
     border-radius: 12px;
-    background: linear-gradient(135deg, #f3f1ff 0%, #fff7ed 100%);
+    background: #eff6ff;
   }
 
   .rtable td {

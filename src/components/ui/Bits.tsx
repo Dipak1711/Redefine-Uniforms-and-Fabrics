@@ -16,7 +16,7 @@ const ICON_TONE: Record<Tone, string> = {
 
 const ACCENT_BAR: Record<Tone, string> = {
   ink: 'before:bg-gradient-to-r before:from-ink-500 before:to-teal-500',
-  gold: 'before:bg-gradient-to-r before:from-amber-400 before:via-orange-500 before:to-rose-500',
+  gold: 'before:bg-gradient-to-r before:from-ink-400 before:via-ink-500 before:to-ink-700',
   green: 'before:bg-gradient-to-r before:from-emerald-500 before:to-teal-400',
   teal: 'before:bg-gradient-to-r before:from-teal-500 before:to-ink-400',
   amber: 'before:bg-gradient-to-r before:from-amber-500 before:to-orange-500',
@@ -183,8 +183,8 @@ export function Notice({
 const BAR_GRADIENTS = [
   'from-ink-500 to-ink-400',
   'from-teal-500 to-emerald-400',
-  'from-gold-400 to-amber-400',
-  'from-maroon-500 to-rose-400',
+  'from-ink-400 to-ink-600',
+  'from-ink-500 to-ink-800',
 ]
 
 export function BarList({
@@ -198,8 +198,8 @@ export function BarList({
   const toneGradient = {
     ink: 'from-ink-500 to-ink-400',
     green: 'from-teal-500 to-emerald-400',
-    gold: 'from-gold-400 to-amber-400',
-    maroon: 'from-maroon-500 to-rose-400',
+    gold: 'from-ink-400 to-ink-600',
+    maroon: 'from-ink-500 to-ink-800',
   }
   return (
             <div className="flex flex-col gap-3.5">

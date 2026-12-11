@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, Plus, Store, Warehouse, Tent } from 'lucide-react'
+import { useState } from 'react'
+import { Menu, Moon, Plus, Store, Sun, Warehouse, Tent } from 'lucide-react'
 import { navFor } from '@/app/nav'
 import { useStore } from '@/store/StoreContext'
 import { buttonClass } from '@/components/ui/Button'
@@ -9,6 +10,31 @@ const KIND_ICON: Record<LocationKind, typeof Store> = {
   godown: Warehouse,
   showroom: Store,
   camp: Tent,
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const toggle = () => {
+    const next = !dark
+    document.documentElement.classList.toggle('dark', next)
+    try {
+      localStorage.setItem('ruf-theme', next ? 'dark' : 'light')
+    } catch {
+      /* storage unavailable — theme just won't persist */
+    }
+    setDark(next)
+  }
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
+      title={dark ? 'Light theme' : 'Dark theme'}
+      className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200/90 bg-slate-50/70 text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-50"
+    >
+      {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </button>
+  )
 }
 
 export function Topbar({ onMenu }: { onMenu: () => void }) {
@@ -68,6 +94,8 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
                     </svg>
                   </div>
                 </div>
+
+                <ThemeToggle />
 
                 {pathname !== '/billing' ? (
                   <Link to="/billing" className={buttonClass('gold', 'md')}>

@@ -68,7 +68,7 @@ function MobileScrollControls({ keyPath }: { keyPath: string }) {
           'grid size-10 place-items-center text-ink-700 transition-all active:scale-90',
           state.atBottom
             ? 'cursor-default opacity-30'
-            : 'bg-gradient-to-b from-amber-50/70 to-orange-50/80 text-gold-600 hover:from-amber-100 hover:to-orange-100',
+            : 'bg-gradient-to-b from-ink-50 to-ink-100/70 text-gold-600 hover:from-amber-100 hover:to-orange-100',
         )}
       >
         <ArrowDown className="size-4" />

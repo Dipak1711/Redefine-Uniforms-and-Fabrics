@@ -234,26 +234,23 @@ export default function Billing() {
                 ))}
               </SelectField>
 
-              <div className="relative">
-                <TextField
-                  ref={searchRef}
-                  label="Find item — type and press Enter"
-                  placeholder="shirt, pant, size 28…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && pickable.length > 0) {
-                      const first = pickable.find((p) => p.onHand > 0)
-                      if (first) {
-                        addItem(first.item.id)
-                        setSearch('')
-                      }
+              <TextField
+                ref={searchRef}
+                label="Find item — type and press Enter"
+                placeholder="shirt, pant, size 28…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && pickable.length > 0) {
+                    const first = pickable.find((p) => p.onHand > 0)
+                    if (first) {
+                      addItem(first.item.id)
+                      setSearch('')
                     }
-                  }}
-                  className="pl-9"
-                />
-                <Search className="pointer-events-none absolute left-3 top-[37px] size-4 text-slate-400" />
-              </div>
+                  }
+                }}
+              prefixIcon={<Search className="size-4" />}
+              />
             </div>
 
             {sizes.length > 0 ? (

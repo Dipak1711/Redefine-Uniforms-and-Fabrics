@@ -73,6 +73,8 @@ export function salesBySchool(d: AppData) {
         id: s.id,
         name: s.name,
         code: s.code,
+        city: s.city,
+        model: s.model,
         students: s.students,
         count: list.length,
         pieces: sum(list.flatMap((i) => i.lines.map((l) => l.qty))),

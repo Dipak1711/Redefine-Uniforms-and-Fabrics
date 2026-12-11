@@ -28,6 +28,10 @@ export default function StockAdjust() {
     navigate('/stock')
   }
 
+  const current = stockAt(item, form.locId)
+  const delta = Number(form.qty) || 0
+  const after = Math.max(0, current + delta)
+
   return (
     <FormPage
       backTo="/stock"
@@ -35,42 +39,55 @@ export default function StockAdjust() {
       title="Adjust stock"
       sub={`${item.name} · Size ${item.size} · ${schoolName(data, item.schoolId)}`}
       icon={<SlidersHorizontal className="size-[18px]" />}
-      width="max-w-2xl"
+      onSubmit={submit}
+      footerNote={
+        delta !== 0 ? (
+          <span>
+            New balance at counter: <b className="tnum text-ink-900">{after} pcs</b>
+          </span>
+        ) : (
+          `Current balance: ${current} pcs`
+        )
+      }
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/stock')}>
-            Cancel
-          </Button>
-          <Button onClick={submit}>Save adjustment</Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/stock')}>
+              Cancel
+            </Button>
+            <Button type="submit">Save adjustment</Button>
+          </>
       }
     >
-      <SelectField
-        label="Location"
-        value={form.locId}
-        onChange={(e) => setForm({ ...form, locId: e.target.value })}
-      >
-        {data.locations.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.name} — {stockAt(item, l.id)} pcs
-          </option>
-        ))}
-      </SelectField>
+          <div className="grid gap-3.5 sm:grid-cols-3">
+            <SelectField
+              label="Location"
+              value={form.locId}
+              onChange={(e) => setForm({ ...form, locId: e.target.value })}
+            >
+              {data.locations.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name} — {stockAt(item, l.id)} pcs
+                </option>
+              ))}
+            </SelectField>
 
-      <TextField
-        label="Quantity"
-        placeholder="e.g. 25 to add, -4 to reduce"
-        hint="Use a minus sign for damage, loss or a physical-count correction."
-        value={form.qty}
-        onChange={(e) => setForm({ ...form, qty: e.target.value })}
-      />
+            <TextField
+              label="Quantity"
+              required
+              placeholder="e.g. 25 or -4"
+              hint="Use minus (-) for damage or loss."
+              value={form.qty}
+              onChange={(e) => setForm({ ...form, qty: e.target.value })}
+              autoFocus
+            />
 
-      <TextField
-        label="Reason"
-        placeholder="Opening stock, damaged piece, physical count…"
-        value={form.note}
-        onChange={(e) => setForm({ ...form, note: e.target.value })}
-      />
-    </FormPage>
-  )
+            <TextField
+              label="Reason"
+              placeholder="Opening stock, damage, physical count…"
+              value={form.note}
+              onChange={(e) => setForm({ ...form, note: e.target.value })}
+            />
+          </div>
+        </FormPage>
+      )
 }

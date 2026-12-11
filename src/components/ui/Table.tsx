@@ -54,8 +54,8 @@ export function Th({
   return (
     <th
       className={cn(
-        'whitespace-nowrap border-b border-slate-200 bg-slate-50/80 px-4 py-2.5 text-left',
-        'text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500',
+        'whitespace-nowrap border-b border-slate-200/90 bg-slate-50/90 px-4 py-3 text-left',
+        'text-[10.5px] font-bold uppercase tracking-[0.07em] text-slate-500',
         num && 'text-right',
         className,
       )}
@@ -75,7 +75,7 @@ export function Td({
   return (
     <td
       className={cn(
-        'border-b border-slate-100 px-4 py-2.5 align-middle',
+        'border-b border-slate-100/90 px-4 py-3 align-middle text-[13px] text-slate-700',
         num && 'tnum text-right',
         className,
       )}
@@ -87,7 +87,22 @@ export function Td({
 }
 
 export function Tr({ children, className }: { children: ReactNode; className?: string }) {
-  return <tr className={cn('transition-colors hover:bg-slate-50/70', className)}>{children}</tr>
+  return (
+    <tr
+      className={cn(
+        'transition-colors duration-150 even:bg-slate-50/35 hover:bg-ink-50/45',
+        className,
+      )}
+    >
+      {children}
+    </tr>
+  )
+}
+
+export function Tfoot({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <tfoot className={cn('bg-ink-50/50 font-semibold text-ink-900', className)}>{children}</tfoot>
+  )
 }
 
 export function EmptyRow({ colSpan, children }: { colSpan: number; children: ReactNode }) {

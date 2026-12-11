@@ -30,46 +30,50 @@ export default function LocationNew() {
       title="Add billing location"
       sub="A new school camp counter, showroom or godown"
       icon={<MapPin className="size-[18px]" />}
-      width="max-w-2xl"
+      onSubmit={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/settings')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Add location
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/settings')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Add location
+              </Button>
+            </>
       }
     >
-      <Notice tone="ink">
-        Each location keeps its own stock, so three to five counters can bill at the same time
-        through the peak season without stepping on each other.
-      </Notice>
+            <Notice tone="ink">
+              Each location keeps its own stock, so three to five counters can bill at the same time
+              through the peak season without stepping on each other.
+            </Notice>
 
-      <TextField
-        label="Location name"
-        placeholder="e.g. Camp — Sardar Vidyalaya"
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Type"
-          value={form.kind}
-          onChange={(e) => setForm({ ...form, kind: e.target.value as LocationKind })}
-        >
-          <option value="camp">School camp counter</option>
-          <option value="showroom">Showroom</option>
-          <option value="godown">Godown</option>
-        </SelectField>
-        <TextField
-          label="City"
-          value={form.city}
-          onChange={(e) => setForm({ ...form, city: e.target.value })}
-        />
-      </div>
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                <TextField
+                  label="Location name"
+                  required
+                  placeholder="e.g. Camp — Sardar Vidyalaya"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  wrapClass="sm:col-span-2 lg:col-span-6"
+                  autoFocus
+                />
+                <SelectField
+                  label="Type"
+                  value={form.kind}
+                  onChange={(e) => setForm({ ...form, kind: e.target.value as LocationKind })}
+                  wrapClass="lg:col-span-3"
+                >
+                  <option value="camp">School camp counter</option>
+                  <option value="showroom">Showroom</option>
+                  <option value="godown">Godown</option>
+                </SelectField>
+                <TextField
+                  label="City"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+              </div>
+            </FormPage>
+            )
 }

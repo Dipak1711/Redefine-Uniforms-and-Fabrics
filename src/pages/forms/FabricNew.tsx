@@ -33,47 +33,54 @@ export default function FabricNew() {
       title="New fabric type"
       sub="Added to the fabric master with zero stock"
       icon={<PackagePlus className="size-[18px]" />}
-      width="max-w-2xl"
+      onSubmit={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/purchase')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Add fabric
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/purchase')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Add fabric
+              </Button>
+            </>
       }
     >
-      <TextField
-        label="Fabric name"
-        placeholder="e.g. Poly Cotton — Shirting (Sky)"
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Unit"
-          value={form.unit}
-          onChange={(e) => setForm({ ...form, unit: e.target.value })}
-        >
-          <option value="mtr">Metre</option>
-          <option value="kg">Kilogram</option>
-        </SelectField>
-        <TextField
-          label="Standard rate (₹)"
-          inputMode="numeric"
-          value={form.rate}
-          onChange={(e) => setForm({ ...form, rate: e.target.value })}
-        />
-      </div>
-      <TextField
-        label="Re-order level"
-        inputMode="numeric"
-        hint="You get an alert on the dashboard once stock falls to this level."
-        value={form.reorder}
-        onChange={(e) => setForm({ ...form, reorder: e.target.value })}
-      />
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                <TextField
+                  label="Fabric name"
+                  required
+                  placeholder="e.g. Poly Cotton — Shirting (Sky)"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  wrapClass="sm:col-span-2 lg:col-span-5"
+                  autoFocus
+                />
+                <SelectField
+                  label="Unit"
+                  value={form.unit}
+                  onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                  wrapClass="lg:col-span-2"
+                >
+                  <option value="mtr">Metre</option>
+                  <option value="kg">Kilogram</option>
+                </SelectField>
+                <TextField
+                  label="Standard rate (₹)"
+                  inputMode="numeric"
+                  placeholder="e.g. 92"
+                  value={form.rate}
+                  onChange={(e) => setForm({ ...form, rate: e.target.value })}
+                  wrapClass="lg:col-span-2"
+                />
+                <TextField
+                  label="Re-order level"
+                  inputMode="numeric"
+                  hint="Alert threshold on dashboard."
+                  value={form.reorder}
+                  onChange={(e) => setForm({ ...form, reorder: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+              </div>
+            </FormPage>
+            )
 }

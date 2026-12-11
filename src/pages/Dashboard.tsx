@@ -21,7 +21,7 @@ import {
   totalStock,
   fabricName,
 } from '@/store/selectors'
-import { BILL_SHORT, money, moneyShort, qty as fmtQty, dateLong } from '@/lib/format'
+import { BILL_SHORT, money, moneyShort, plural, qty as fmtQty, dateLong } from '@/lib/format'
 import { Card, CardBody, CardHead } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { BarList, Empty, Meter, Notice, Stat } from '@/components/ui/Bits'
@@ -43,17 +43,21 @@ export default function Dashboard() {
       n: 1,
       label: 'Fabric in godown',
       value: `${fmtQty(s.fabricMtr)} mtr`,
-      sub: `${data.fabrics.length} fabric types`,
+      sub: `${plural(data.fabrics.length, 'fabric type')}`,
       icon: Truck,
       to: '/purchase',
+      badgeClass: 'bg-ink-50 text-ink-600 ring-ink-200/70',
+      iconClass: 'text-ink-500',
     },
     {
       n: 2,
       label: 'Out for dyeing / stitching',
       value: String(s.openJobWork),
-      sub: 'open job work orders',
+      sub: s.openJobWork === 1 ? 'open job work order' : 'open job work orders',
       icon: Factory,
       to: '/jobwork',
+      badgeClass: 'bg-maroon-50 text-maroon-600 ring-maroon-200/70',
+      iconClass: 'text-maroon-500',
     },
     {
       n: 3,
@@ -62,22 +66,28 @@ export default function Dashboard() {
       sub: 'pieces across all locations',
       icon: Boxes,
       to: '/stock',
+      badgeClass: 'bg-teal-50 text-teal-700 ring-teal-100',
+      iconClass: 'text-teal-600',
     },
     {
       n: 4,
       label: 'Allocated school-wise',
       value: fmtQty(allocated),
-      sub: `${data.schools.length} schools tied up`,
+      sub: `${plural(data.schools.length, 'school')} tied up`,
       icon: Layers,
       to: '/schools',
+      badgeClass: 'bg-gold-50 text-gold-700 ring-gold-200/70',
+      iconClass: 'text-gold-600',
     },
     {
       n: 5,
       label: 'Billed & distributed',
       value: fmtQty(s.piecesSold),
-      sub: `${s.bills} invoices raised`,
+      sub: `${plural(s.bills, 'invoice')} raised`,
       icon: ReceiptIndianRupee,
       to: '/invoices',
+      badgeClass: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70',
+      iconClass: 'text-emerald-600',
     },
   ]
 
@@ -95,23 +105,27 @@ export default function Dashboard() {
         <Stat
           label="Billing today"
           value={money(s.todaySales)}
-          sub={`${s.todayBills} bills today · ${money(s.seasonSales)} this season`}
+          sub={`${plural(s.todayBills, 'bill')} today · ${money(s.seasonSales)} this season`}
           icon={<ReceiptIndianRupee className="size-[17px]" />}
           tone="green"
         />
         <Stat
           label="Finished pieces"
           value={fmtQty(s.finishedUnits)}
-          sub={`${s.lowStock} SKUs at or below re-order level`}
+          sub={`${plural(s.lowStock, 'SKU')} at or below re-order level`}
           icon={<Boxes className="size-[17px]" />}
           tone="gold"
         />
         <Stat
           label="Waiting to sync"
           value={String(s.pendingSync)}
-          sub={s.pendingSync > 0 ? 'Bills saved offline on this device' : 'Everything is pushed through'}
+          sub={
+            s.pendingSync > 0
+              ? `${plural(s.pendingSync, 'bill')} saved offline on this device`
+              : 'Everything is pushed through'
+          }
           icon={<CloudOff className="size-[17px]" />}
-          tone={s.pendingSync > 0 ? 'amber' : 'grey'}
+          tone={s.pendingSync > 0 ? 'amber' : 'teal'}
         />
       </div>
 
@@ -127,63 +141,80 @@ export default function Dashboard() {
             <Link
               key={p.n}
               to={p.to}
-              className="group relative flex flex-col gap-1 p-4 transition-colors hover:bg-slate-50"
+              className="group relative flex flex-col gap-1 p-4 transition-all hover:bg-ink-50/40"
             >
-              <span className="absolute right-3 top-3 grid size-5 place-items-center rounded-full bg-gold-50 text-[10.5px] font-bold text-gold-700">
-                {p.n}
-              </span>
-              <p.icon className="size-[18px] text-ink-500" />
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
-                {p.label}
-              </p>
-              <p className="tnum font-display text-[21px] font-semibold text-ink-900">{p.value}</p>
-              <p className="text-[11.5px] text-slate-500">{p.sub}</p>
-              <ArrowRight className="mt-1 size-3.5 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-ink-500" />
-            </Link>
+                <span
+                  className={`absolute right-3.5 top-3.5 grid size-5 place-items-center rounded-full text-[10.5px] font-bold ring-1 ring-inset ${p.badgeClass}`}
+                >
+                  {p.n}
+                </span>
+                  <p.icon className={`size-[18px] ${p.iconClass}`} />
+                  <p className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">
+                    {p.label}
+                  </p>
+                  <p className="tnum font-display text-[21px] font-semibold text-ink-900">{p.value}</p>
+                  <p className="text-[11.5px] text-slate-500">{p.sub}</p>
+                  <ArrowRight className="mt-1 size-3.5 text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-ink-500" />
+                </Link>
           ))}
-        </div>
-      </Card>
+              </div>
+            </Card>
 
-      {/* Billing trend + channel split */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <Card>
-          <CardHead
-            title="Billing — last 7 days"
-            sub="Every bill from this device, online or offline"
-            actions={
-              <Link to="/invoices" className={buttonClass('ghost', 'sm')}>
-                All invoices
-              </Link>
-            }
-          />
-          <CardBody>
-            {s.bills === 0 ? (
-              <Empty
-                title="No bills raised yet"
-                sub="Open the billing counter and raise the first invoice — it works with or without internet."
-                icon={<ReceiptIndianRupee className="size-6" />}
-                action={
-                  <Link to="/billing" className={buttonClass('gold', 'md')}>
-                    Start billing
+      {/* Billing trend + channel split */ }
+            < div className = "grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" >
+            <Card>
+              <CardHead
+                title="Billing — last 7 days"
+                sub="Every bill from this device, online or offline"
+                actions={
+                  <Link to="/invoices" className={buttonClass('ghost', 'sm')}>
+                    All invoices
                   </Link>
                 }
               />
-            ) : (
-              <div className="flex h-[210px] items-end gap-1.5 sm:gap-2.5">
-                {week.map((d) => {
+              <CardBody>
+                {s.bills === 0 ? (
+                  <Empty
+                    title="No bills raised yet"
+                    sub="Open the billing counter and raise the first invoice — it works with or without internet."
+                    icon={<ReceiptIndianRupee className="size-6" />}
+                    action={
+                      <Link to="/billing" className={buttonClass('gold', 'md')}>
+                        Start billing
+                      </Link>
+                    }
+                  />
+                ) : (
+              <div className="flex h-[200px] items-end gap-2 border-b border-slate-100 pb-2 sm:gap-3">
+                {week.map((d, idx) => {
                   const max = Math.max(1, ...week.map((x) => x.amount))
-                  const h = Math.max(3, (d.amount / max) * 100)
+                  const h = d.amount > 0 ? Math.max(8, (d.amount / max) * 100) : 3
+                  const isToday = idx === week.length - 1
                   return (
-                    <div key={d.date} className="flex flex-1 flex-col items-center gap-2">
-                      <span className="tnum text-[9.5px] font-semibold text-ink-800 sm:text-[11px]">
+                    <div key={d.date} className="group flex h-full flex-1 flex-col items-center justify-end gap-2">
+                      <span className="tnum text-[10px] font-bold text-ink-800 sm:text-[11px]">
                         {d.amount > 0 ? moneyShort(d.amount) : ''}
                       </span>
                       <div
-                        className="w-full rounded-t-lg bg-gradient-to-t from-ink-700 to-ink-500 transition-all duration-500"
+                        className={
+                          d.amount > 0
+                            ? isToday
+                              ? 'w-full max-w-12 rounded-t-lg bg-gradient-to-t from-ink-600 via-ink-500 to-teal-400 shadow-sm transition-all duration-300 group-hover:brightness-110'
+                              : 'w-full max-w-12 rounded-t-lg bg-gradient-to-t from-ink-600 to-ink-400 transition-all duration-300 group-hover:from-ink-500 group-hover:to-teal-400'
+                            : 'w-full max-w-12 rounded-t-md bg-slate-200/70'
+                        }
                         style={{ height: `${h}%` }}
                         title={`${d.label}: ${money(d.amount)}`}
                       />
-                      <span className="text-[11px] text-slate-500">{d.label}</span>
+                      <span
+                        className={
+                          isToday
+                            ? 'text-[11px] font-bold text-ink-800'
+                            : 'text-[11px] font-medium text-slate-500'
+                        }
+                      >
+                        {d.label}
+                      </span>
                     </div>
                   )
                 })}
@@ -203,13 +234,16 @@ export default function Dashboard() {
                   rows={channels.map((c) => ({
                     label: BILL_SHORT[c.key],
                     value: c.amount,
-                    meta: `${c.count} bills · ${fmtQty(c.pieces)} pcs`,
+                    tone: c.key === 'B2B' ? 'ink' : c.key === 'SHOWROOM' ? 'green' : 'gold',
+                    meta: `${plural(c.count, 'bill')} · ${plural(c.pieces, 'pc', 'pcs')}`,
                   }))}
                   valueFormat={money}
                 />
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[12.5px]">
-                  <span className="text-slate-500">Season total</span>
-                  <b className="tnum font-semibold text-ink-900">{money(s.seasonSales)}</b>
+                  <span className="font-medium text-slate-500">Season total</span>
+                  <b className="tnum font-display text-[15px] font-bold text-ink-900">
+                    {money(s.seasonSales)}
+                  </b>
                 </div>
               </>
             )}
@@ -217,110 +251,111 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Alerts + open job work */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHead
-            title="Re-order alerts"
-            sub="Sizes that will run out mid-season"
-            icon={<AlertTriangle className="size-[18px]" />}
-            actions={
-              <Link to="/stock" className={buttonClass('ghost', 'sm')}>
-                Open stock
-              </Link>
-            }
-          />
-          <Table minWidth={420}>
-            <thead>
-              <tr>
-                <Th>Item</Th>
-                <Th num>On hand</Th>
-                <Th>Level</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {low.length === 0 ? (
-                <EmptyRow colSpan={3}>Every size is above its re-order level.</EmptyRow>
-              ) : (
-                low.map((i) => (
-                  <Tr key={i.id}>
-                    <Td>
-                      <p className="font-semibold text-ink-900">{i.name}</p>
-                      <p className="text-[11.5px] text-slate-500">Size {i.size}</p>
-                    </Td>
-                    <Td num>
-                      <span className={totalStock(i) === 0 ? 'font-bold text-rose-600' : 'font-semibold'}>
-                        {totalStock(i)}
-                      </span>
-                      <span className="text-slate-400"> / {i.reorder}</span>
-                    </Td>
-                    <Td>
-                      <Meter value={totalStock(i)} max={i.reorder * 2} />
-                    </Td>
-                  </Tr>
-                ))
-              )}
-            </tbody>
-          </Table>
-        </Card>
+              {/* Alerts + open job work */}
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Card>
+                  <CardHead
+                    title="Re-order alerts"
+                    sub="Sizes that will run out mid-season"
+                    icon={<AlertTriangle className="size-[18px]" />}
+                    actions={
+                      <Link to="/stock" className={buttonClass('ghost', 'sm')}>
+                        Open stock
+                      </Link>
+                    }
+                  />
+                  <Table minWidth={420}>
+                    <thead>
+                      <tr>
+                        <Th>Item</Th>
+                        <Th num>On hand</Th>
+                        <Th>Level</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {low.length === 0 ? (
+                        <EmptyRow colSpan={3}>Every size is above its re-order level.</EmptyRow>
+                      ) : (
+                        low.map((i) => (
+                          <Tr key={i.id}>
+                            <Td>
+                              <p className="font-semibold text-ink-900">{i.name}</p>
+                              <p className="text-[11.5px] text-slate-500">Size {i.size}</p>
+                            </Td>
+                            <Td num>
+                              <span className={totalStock(i) === 0 ? 'font-bold text-rose-600' : 'font-semibold'}>
+                                {totalStock(i)}
+                              </span>
+                              <span className="text-slate-400"> / {i.reorder}</span>
+                            </Td>
+                            <Td>
+                              <Meter value={totalStock(i)} max={i.reorder * 2} />
+                            </Td>
+                          </Tr>
+                        ))
+                      )}
+                    </tbody>
+                  </Table>
+                </Card>
 
-        <Card>
-          <CardHead
-            title="Job work outstanding"
-            sub="Fabric lying with dyeing houses and tailoring units"
-            icon={<Factory className="size-[18px]" />}
-            actions={
-              <Link to="/jobwork" className={buttonClass('ghost', 'sm')}>
-                Manage
-              </Link>
-            }
-          />
-          <Table minWidth={460}>
-            <thead>
-              <tr>
-                <Th>Vendor</Th>
-                <Th>Fabric</Th>
-                <Th num>Qty out</Th>
-                <Th>Due</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {openJobs.length === 0 ? (
-                <EmptyRow colSpan={4}>No fabric is out with vendors.</EmptyRow>
-              ) : (
-                openJobs.map((j) => (
-                  <Tr key={j.id}>
-                    <Td>
-                      <p className="font-semibold text-ink-900">{j.vendor}</p>
-                      <Badge tone={j.type === 'Dyeing' ? 'maroon' : 'ink'} className="mt-1">
-                        {j.type}
-                      </Badge>
-                    </Td>
-                    <Td className="max-w-[12rem] text-slate-600">{fabricName(data, j.rmId)}</Td>
-                    <Td num>{fmtQty(j.qtyOut)}</Td>
-                    <Td className="whitespace-nowrap text-slate-600">{dateLong(j.due)}</Td>
-                  </Tr>
-                ))
-              )}
-            </tbody>
-          </Table>
-        </Card>
-      </div>
+                <Card>
+                  <CardHead
+                    title="Job work outstanding"
+                    sub="Fabric lying with dyeing houses and tailoring units"
+                    icon={<Factory className="size-[18px]" />}
+                    actions={
+                      <Link to="/jobwork" className={buttonClass('ghost', 'sm')}>
+                        Manage
+                      </Link>
+                    }
+                  />
+                  <Table minWidth={460}>
+                    <thead>
+                      <tr>
+                        <Th>Vendor</Th>
+                        <Th>Fabric</Th>
+                        <Th num>Qty out</Th>
+                        <Th>Due</Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {openJobs.length === 0 ? (
+                        <EmptyRow colSpan={4}>No fabric is out with vendors.</EmptyRow>
+                      ) : (
+                        openJobs.map((j) => (
+                          <Tr key={j.id}>
+                            <Td>
+                              <p className="font-semibold text-ink-900">{j.vendor}</p>
+                              <Badge tone={j.type === 'Dyeing' ? 'maroon' : 'ink'} className="mt-1">
+                                {j.type}
+                              </Badge>
+                            </Td>
+                            <Td className="max-w-[12rem] text-slate-600">{fabricName(data, j.rmId)}</Td>
+                            <Td num>{fmtQty(j.qtyOut)}</Td>
+                            <Td className="whitespace-nowrap text-slate-600">{dateLong(j.due)}</Td>
+                          </Tr>
+                        ))
+                      )}
+                    </tbody>
+                  </Table>
+                </Card>
+              </div>
 
-      {s.pendingSync > 0 ? (
-        <Notice tone="gold" icon={<CloudOff className="size-4" />}>
-          <b>{s.pendingSync} bills</b> are saved on this device and not yet in the main system. Open{' '}
-          <Link to="/sync" className="font-semibold underline">
-            Offline Sync
-          </Link>{' '}
-          when you are back on internet, or carry them across as a sync file.
-        </Notice>
-      ) : (
-        <Notice tone="ink" icon={<Store className="size-4" />}>
-          Running {data.locations.length} locations on this software — showroom, godown and camp
-          counters each bill from their own stock.
-        </Notice>
-      )}
-    </div>
-  )
-}
+              {s.pendingSync > 0 ? (
+                <Notice tone="gold" icon={<CloudOff className="size-4" />}>
+                  <b>{plural(s.pendingSync, 'bill')}</b> {s.pendingSync === 1 ? 'is' : 'are'} saved on this
+                  device and not yet in the main system. Open{' '}
+                  <Link to="/sync" className="font-semibold underline">
+                    Offline Sync
+                  </Link>{' '}
+                  when you are back on internet, or carry them across as a sync file.
+                </Notice>
+              ) : (
+                <Notice tone="ink" icon={<Store className="size-4" />}>
+                  Running {plural(data.locations.length, 'location')} on this software — showroom, godown
+                  and camp counters each bill from their own stock.
+                </Notice>
+              )}
+            </div>
+          )
+          }

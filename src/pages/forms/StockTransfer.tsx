@@ -39,55 +39,56 @@ export default function StockTransfer() {
       title="Transfer stock between counters"
       sub={`${item.name} · Size ${item.size} · ${schoolName(data, item.schoolId)}`}
       icon={<ArrowLeftRight className="size-[18px]" />}
-      width="max-w-2xl"
+      onSubmit={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/stock')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Transfer
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/stock')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Transfer
+              </Button>
+            </>
       }
     >
-      <Notice tone="ink">
-        This is how a camp counter gets stocked before distribution days — move pieces out of the
-        godown into that camp, and bills there draw from its own balance.
-      </Notice>
+            <Notice tone="ink">
+              This is how a camp counter gets stocked before distribution days — move pieces out of the
+              godown into that camp, and bills there draw from its own balance.
+            </Notice>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="From"
-          value={form.from}
-          onChange={(e) => setForm({ ...form, from: e.target.value })}
-        >
-          {data.locations.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name} — {stockAt(item, l.id)} pcs
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="To"
-          value={form.to}
-          onChange={(e) => setForm({ ...form, to: e.target.value })}
-        >
-          {data.locations.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name} — {stockAt(item, l.id)} pcs
-            </option>
-          ))}
-        </SelectField>
-      </div>
-
-      <TextField
-        label="Quantity"
-        inputMode="numeric"
-        placeholder="Pieces to move"
-        value={form.qty}
-        onChange={(e) => setForm({ ...form, qty: e.target.value })}
-      />
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-3">
+                <SelectField
+                  label="From"
+                  value={form.from}
+                  onChange={(e) => setForm({ ...form, from: e.target.value })}
+                >
+                  {data.locations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name} — {stockAt(item, l.id)} pcs
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label="To"
+                  value={form.to}
+                  onChange={(e) => setForm({ ...form, to: e.target.value })}
+                >
+                  {data.locations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name} — {stockAt(item, l.id)} pcs
+                    </option>
+                  ))}
+                </SelectField>
+                <TextField
+                  label="Quantity"
+                  required
+                  inputMode="numeric"
+                  placeholder="Pieces to move"
+                  value={form.qty}
+                  onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                  autoFocus
+                />
+              </div>
+            </FormPage>
+            )
 }

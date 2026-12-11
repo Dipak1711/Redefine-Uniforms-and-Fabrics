@@ -6,7 +6,7 @@ import { FormPage } from '@/components/layout/FormPage'
 import { Button } from '@/components/ui/Button'
 import { SelectField, TextField } from '@/components/ui/Field'
 import { useToast } from '@/components/ui/Toast'
-import { qty as fmtQty } from '@/lib/format'
+import { money, qty as fmtQty } from '@/lib/format'
 import { todayISO } from '@/lib/utils'
 
 export default function PurchaseNew() {
@@ -52,65 +52,78 @@ export default function PurchaseNew() {
       title="Record fabric purchase"
       sub="The quantity is received into the main godown straight away"
       icon={<Truck className="size-[18px]" />}
+      onSubmit={submit}
+      footerNote={
+        amount > 0 ? (
+          <span>
+            Purchase value: <b className="tnum text-ink-900">{money(amount)}</b>
+          </span>
+        ) : (
+          'Stock updates immediately on save'
+        )
+      }
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/purchase')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Receive into godown
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/purchase')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Receive into godown
+              </Button>
+            </>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          label="Purchase date"
-          type="date"
-          value={form.date}
-          onChange={(e) => setForm({ ...form, date: e.target.value })}
-        />
-        <TextField
-          label="Supplier"
-          placeholder="e.g. Laxmi Fabrics Pvt Ltd"
-          value={form.supplier}
-          onChange={(e) => setForm({ ...form, supplier: e.target.value })}
-        />
-        <SelectField
-          label="Fabric"
-          value={form.rmId}
-          onChange={(e) => setForm({ ...form, rmId: e.target.value })}
-          wrapClass="sm:col-span-2"
-        >
-          {data.fabrics.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name} — {fmtQty(f.stock)} {f.unit} in stock
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Quantity received"
-          inputMode="numeric"
-          placeholder="e.g. 2500"
-          value={form.qty}
-          onChange={(e) => setForm({ ...form, qty: e.target.value })}
-        />
-        <TextField
-          label="Rate per unit (₹)"
-          inputMode="numeric"
-          placeholder="e.g. 92"
-          value={form.rate}
-          onChange={(e) => setForm({ ...form, rate: e.target.value })}
-        />
-        <TextField
-          label="Supplier bill no."
-          placeholder="optional"
-          value={form.bill}
-          onChange={(e) => setForm({ ...form, bill: e.target.value })}
-          wrapClass="sm:col-span-2"
-          hint={amount > 0 ? `Purchase value: ₹${amount.toLocaleString('en-IN')}` : undefined}
-        />
-      </div>
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <TextField
+                  label="Purchase date"
+                  required
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
+                />
+                <TextField
+                  label="Supplier"
+                  required
+                  placeholder="e.g. Laxmi Fabrics Pvt Ltd"
+                  value={form.supplier}
+                  onChange={(e) => setForm({ ...form, supplier: e.target.value })}
+                  autoFocus
+                />
+                <TextField
+                  label="Supplier bill no."
+                  placeholder="optional"
+                  value={form.bill}
+                  onChange={(e) => setForm({ ...form, bill: e.target.value })}
+                />
+                <SelectField
+                  label="Fabric"
+                  required
+                  value={form.rmId}
+                  onChange={(e) => setForm({ ...form, rmId: e.target.value })}
+                >
+                  {data.fabrics.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name} — {fmtQty(f.stock)} {f.unit} in stock
+                    </option>
+                  ))}
+                </SelectField>
+                <TextField
+                  label="Quantity received"
+                  required
+                  inputMode="numeric"
+                  placeholder="e.g. 2500"
+                  value={form.qty}
+                  onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                />
+                <TextField
+                  label="Rate per unit (₹)"
+                  required
+                  inputMode="numeric"
+                  placeholder="e.g. 92"
+                  value={form.rate}
+                  onChange={(e) => setForm({ ...form, rate: e.target.value })}
+                />
+              </div>
+            </FormPage>
+            )
 }

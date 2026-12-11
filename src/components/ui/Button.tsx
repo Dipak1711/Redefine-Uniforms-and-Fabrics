@@ -5,17 +5,19 @@ export type ButtonVariant = 'primary' | 'gold' | 'ghost' | 'subtle' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-ink-800 text-white hover:bg-ink-700 active:bg-ink-900 shadow-card',
-  gold: 'bg-gold-400 text-ink-900 hover:bg-gold-300 active:bg-gold-500 shadow-card',
-  ghost: 'bg-white text-ink-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300',
-  subtle: 'bg-slate-100 text-ink-700 hover:bg-slate-200',
+  primary:
+    'bg-gradient-to-b from-ink-600 to-ink-800 text-white hover:from-ink-500 hover:to-ink-700 active:from-ink-800 active:to-ink-900 shadow-card',
+  gold: 'bg-gradient-to-b from-gold-300 to-gold-400 text-ink-950 hover:from-gold-200 hover:to-gold-300 active:from-gold-400 active:to-gold-500 shadow-card border border-gold-500/20',
+  ghost:
+    'bg-white text-ink-800 border border-slate-200/90 hover:bg-ink-50/50 hover:border-ink-200 hover:text-ink-900 shadow-2xs',
+  subtle: 'bg-slate-100 text-ink-700 hover:bg-ink-50 hover:text-ink-900',
   danger: 'bg-white text-maroon-600 border border-maroon-200 hover:bg-maroon-50',
 }
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-[12.5px] gap-1.5 rounded-lg',
-  md: 'h-11 px-4 text-[13.5px] gap-2 rounded-xl',
-  lg: 'h-[52px] px-6 text-[15px] gap-2.5 rounded-xl',
+  sm: 'h-8.5 px-3 text-[12.5px] gap-1.5 rounded-lg',
+  md: 'h-10 px-4 text-[13.5px] gap-2 rounded-xl',
+  lg: 'h-12 px-5 text-[14.5px] gap-2.5 rounded-xl',
 }
 
 export function buttonClass(

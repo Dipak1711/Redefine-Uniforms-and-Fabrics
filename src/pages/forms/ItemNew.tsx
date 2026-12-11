@@ -46,73 +46,85 @@ export default function ItemNew() {
       title="New uniform item"
       sub="One item per garment per size, mapped to a school"
       icon={<Boxes className="size-[18px]" />}
+      onSubmit={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/stock')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Add item
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/stock')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Add item
+              </Button>
+            </>
       }
     >
-      <Notice tone="ink">
-        Sizes are separate items, so stock and re-order alerts work size-wise — which is what camps
-        run out of first.
-      </Notice>
+            <Notice tone="ink">
+              Sizes are separate items, so stock and re-order alerts work size-wise — which is what camps
+              run out of first.
+            </Notice>
 
-      <TextField
-        label="Item name"
-        placeholder="e.g. Half Shirt — White"
-        value={form.name}
-        onChange={(e) => setForm({ ...form, name: e.target.value })}
-      />
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          label="Size"
-          placeholder="e.g. 28"
-          value={form.size}
-          onChange={(e) => setForm({ ...form, size: e.target.value })}
-        />
-        <SelectField
-          label="School"
-          value={form.schoolId}
-          onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
-        >
-          {data.schools.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          label="Selling price (₹)"
-          inputMode="numeric"
-          value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-        />
-        <TextField
-          label="Cost (₹)"
-          inputMode="numeric"
-          hint="Used for stock valuation."
-          value={form.cost}
-          onChange={(e) => setForm({ ...form, cost: e.target.value })}
-        />
-        <TextField
-          label="HSN code"
-          placeholder="e.g. 6105"
-          value={form.hsn}
-          onChange={(e) => setForm({ ...form, hsn: e.target.value })}
-        />
-        <TextField
-          label="Re-order level"
-          inputMode="numeric"
-          value={form.reorder}
-          onChange={(e) => setForm({ ...form, reorder: e.target.value })}
-        />
-      </div>
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-12">
+                <TextField
+                  label="Item name"
+                  required
+                  placeholder="e.g. Half Shirt — White"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  wrapClass="sm:col-span-2 lg:col-span-5"
+                  autoFocus
+                />
+                <TextField
+                  label="Size"
+                  required
+                  placeholder="e.g. 28"
+                  value={form.size}
+                  onChange={(e) => setForm({ ...form, size: e.target.value })}
+                  wrapClass="lg:col-span-2"
+                />
+                <SelectField
+                  label="School"
+                  value={form.schoolId}
+                  onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
+                  wrapClass="lg:col-span-5"
+                >
+                  {data.schools.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <TextField
+                  label="Selling price (₹)"
+                  inputMode="numeric"
+                  placeholder="e.g. 380"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+                <TextField
+                  label="Cost (₹)"
+                  inputMode="numeric"
+                  placeholder="e.g. 240"
+                  hint="Used for stock valuation."
+                  value={form.cost}
+                  onChange={(e) => setForm({ ...form, cost: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+                <TextField
+                  label="HSN code"
+                  placeholder="e.g. 6105"
+                  value={form.hsn}
+                  onChange={(e) => setForm({ ...form, hsn: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+                <TextField
+                  label="Re-order level"
+                  inputMode="numeric"
+                  value={form.reorder}
+                  onChange={(e) => setForm({ ...form, reorder: e.target.value })}
+                  wrapClass="lg:col-span-3"
+                />
+              </div>
+            </FormPage>
+            )
 }

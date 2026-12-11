@@ -4,13 +4,25 @@ import type { Tone } from './Badge'
 
 /* ---------- KPI tile ---------- */
 const ICON_TONE: Record<Tone, string> = {
-  ink: 'bg-ink-50 text-ink-600',
-  gold: 'bg-gold-50 text-gold-600',
-  green: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  red: 'bg-rose-50 text-rose-600',
-  maroon: 'bg-maroon-50 text-maroon-600',
-  grey: 'bg-slate-100 text-slate-500',
+  ink: 'bg-gradient-to-br from-ink-50 to-ink-100 text-ink-600 ring-1 ring-ink-200/60',
+  gold: 'bg-gradient-to-br from-gold-50 to-gold-100 text-gold-600 ring-1 ring-gold-200/70',
+  green: 'bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-600 ring-1 ring-emerald-200/70',
+  teal: 'bg-gradient-to-br from-teal-50 to-teal-100 text-teal-600 ring-1 ring-teal-100',
+  amber: 'bg-gradient-to-br from-amber-50 to-amber-100 text-amber-600 ring-1 ring-amber-200/70',
+  red: 'bg-gradient-to-br from-rose-50 to-rose-100 text-rose-600 ring-1 ring-rose-200/70',
+  maroon: 'bg-gradient-to-br from-maroon-50 to-maroon-100 text-maroon-600 ring-1 ring-maroon-200/70',
+  grey: 'bg-slate-100 text-slate-500 ring-1 ring-slate-200',
+}
+
+const ACCENT_BAR: Record<Tone, string> = {
+  ink: 'before:bg-gradient-to-r before:from-ink-500 before:to-ink-400',
+  gold: 'before:bg-gradient-to-r before:from-gold-400 before:to-amber-400',
+  green: 'before:bg-gradient-to-r before:from-emerald-500 before:to-teal-400',
+  teal: 'before:bg-gradient-to-r before:from-teal-500 before:to-emerald-400',
+  amber: 'before:bg-gradient-to-r before:from-amber-500 before:to-gold-400',
+  red: 'before:bg-gradient-to-r before:from-rose-500 before:to-maroon-500',
+  maroon: 'before:bg-gradient-to-r before:from-maroon-600 before:to-rose-500',
+  grey: 'before:bg-slate-300',
 }
 
 export function Stat({
@@ -31,7 +43,9 @@ export function Stat({
   return (
     <div
       className={cn(
-        'min-w-0 rounded-xl2 border border-slate-200/80 bg-white p-3.5 shadow-card sm:p-4',
+        'relative min-w-0 overflow-hidden rounded-xl2 border border-slate-200/85 bg-white p-3.5 shadow-card sm:p-4',
+        'before:absolute before:inset-x-0 before:top-0 before:h-[3px]',
+        ACCENT_BAR[tone],
         'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift',
         className,
       )}
@@ -42,14 +56,14 @@ export function Stat({
             {icon}
           </span>
         ) : null}
-        <p className="text-[10.5px] font-semibold uppercase leading-tight tracking-[0.06em] text-slate-500 sm:text-[11px] sm:tracking-[0.07em]">
-          {label}
-        </p>
+          <p className="text-[10.5px] font-bold uppercase leading-tight tracking-[0.06em] text-slate-500 sm:text-[11px] sm:tracking-[0.07em]">
+            {label}
+          </p>
       </div>
-      <p className="tnum mt-2.5 break-words font-display text-[20px] leading-none font-semibold text-ink-900 sm:text-[25px]">
-        {value}
-      </p>
-      {sub ? <p className="mt-1.5 text-[12px] text-slate-500">{sub}</p> : null}
+        <p className="tnum mt-2.5 break-words font-display text-[20px] leading-none font-semibold text-ink-900 sm:text-[24px]">
+          {value}
+        </p>
+        {sub ? <p className="mt-1.5 text-[12px] text-slate-500">{sub}</p> : null}
     </div>
   )
 }
@@ -166,33 +180,53 @@ export function Notice({
 }
 
 /* ---------- Simple horizontal bar chart (no chart library) ---------- */
+const BAR_GRADIENTS = [
+  'from-ink-500 to-ink-400',
+  'from-teal-500 to-emerald-400',
+  'from-gold-400 to-amber-400',
+  'from-maroon-500 to-rose-400',
+]
+
 export function BarList({
   rows,
   valueFormat,
 }: {
-  rows: { label: string; value: number; meta?: string }[]
+  rows: { label: string; value: number; meta?: string; tone?: 'ink' | 'green' | 'gold' | 'maroon' }[]
   valueFormat: (n: number) => string
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value))
+  const toneGradient = {
+    ink: 'from-ink-500 to-ink-400',
+    green: 'from-teal-500 to-emerald-400',
+    gold: 'from-gold-400 to-amber-400',
+    maroon: 'from-maroon-500 to-rose-400',
+  }
   return (
-    <div className="flex flex-col gap-3">
-      {rows.map((r) => (
-        <div key={r.label}>
-          <div className="mb-1.5 flex items-baseline justify-between gap-3">
-            <span className="truncate text-[12.5px] font-medium text-ink-800">{r.label}</span>
-            <span className="tnum shrink-0 text-[12.5px] font-semibold text-ink-900">
-              {valueFormat(r.value)}
-            </span>
+            <div className="flex flex-col gap-3.5">
+              {rows.map((r, idx) => {
+                const grad = r.tone ? toneGradient[r.tone] : BAR_GRADIENTS[idx % BAR_GRADIENTS.length]
+                const pct = r.value > 0 ? Math.max(4, (r.value / max) * 100) : 0
+                return (
+          <div key={r.label}>
+            <div className="mb-1.5 flex items-baseline justify-between gap-3">
+              <span className="truncate text-[13px] font-semibold text-ink-800">{r.label}</span>
+              <span className="tnum shrink-0 text-[13px] font-bold text-ink-900">
+                {valueFormat(r.value)}
+              </span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/60">
+              <div
+                className={cn(
+                  'h-full rounded-full bg-gradient-to-r transition-all duration-500',
+                  grad,
+                )}
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            {r.meta ? <p className="mt-1 text-[11.5px] text-slate-500">{r.meta}</p> : null}
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-ink-500 transition-all duration-500"
-              style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }}
-            />
+            )
+      })}
           </div>
-          {r.meta ? <p className="mt-1 text-[11.5px] text-slate-500">{r.meta}</p> : null}
-        </div>
-      ))}
-    </div>
-  )
+          )
 }

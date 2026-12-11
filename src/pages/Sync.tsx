@@ -12,7 +12,7 @@ import {
 import { useStore } from '@/store/StoreContext'
 import { locName, unsyncedInvoices } from '@/store/selectors'
 import type { SyncPacket } from '@/types'
-import { BILL_SHORT, dateLong, dateTime, money, timeAgo } from '@/lib/format'
+import { BILL_SHORT, dateLong, dateTime, money, plural, timeAgo } from '@/lib/format'
 import { Card, CardBody, CardHead } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge, BILL_TONE } from '@/components/ui/Badge'
@@ -133,8 +133,10 @@ export default function Sync() {
       <Notice tone={pending.length > 0 ? 'gold' : 'green'} icon={<HardDrive className="size-4" />}>
         {pending.length > 0 ? (
           <>
-            <b>{pending.length} bills</b> are saved on this device and not in the main system yet.
-            Export them as a sync packet, or mark them synced once the office confirms.
+            <b>{plural(pending.length, 'bill')}</b> {pending.length === 1 ? 'is' : 'are'} saved on
+            this device and not in the main system yet. Export {pending.length === 1 ? 'it' : 'them'}{' '}
+            as a sync packet, or mark {pending.length === 1 ? 'it' : 'them'} synced once the office
+            confirms.
           </>
         ) : (
           <>Everything on this device is accounted for in the main system.</>

@@ -16,6 +16,11 @@ export const money = (n: number) => inr.format(Math.round(n || 0))
 export const moneyExact = (n: number) => inrPaise.format(n || 0)
 export const qty = (n: number) => num.format(n || 0)
 
+/** "1 bill" vs "2 bills", "1 piece" vs "0 pieces" */
+export function plural(n: number, singular: string, pluralWord = `${singular}s`) {
+  return `${qty(n)} ${Math.abs(n) === 1 ? singular : pluralWord}`
+}
+
 /** 1,24,500 → 1.25 L / 1.2 Cr so KPI tiles never wrap. */
 export function moneyShort(n: number) {
   const v = Math.round(n || 0)

@@ -1,24 +1,38 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PackagePlus, Plus, Truck } from 'lucide-react'
+import { PackagePlus, Plus, Search, Truck } from 'lucide-react'
 import { useStore } from '@/store/StoreContext'
 import { fabricName } from '@/store/selectors'
-import { dateLong, money, qty as fmtQty } from '@/lib/format'
+import { dateLong, money, plural, qty as fmtQty } from '@/lib/format'
 import { Card, CardHead } from '@/components/ui/Card'
 import { buttonClass } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
+import { TextField } from '@/components/ui/Field'
 import { Meter, Stat } from '@/components/ui/Bits'
-import { EmptyRow, Table, Td, Th, Tr } from '@/components/ui/Table'
+import { EmptyRow, Table, Td, Tfoot, Th, Tr } from '@/components/ui/Table'
 import { sum, todayISO } from '@/lib/utils'
 
 export default function Purchase() {
   const { data } = useStore()
+  const [search, setSearch] = useState('')
 
   const fabricValue = sum(data.fabrics.map((f) => f.stock * f.rate))
+  const totalFabricQty = sum(data.fabrics.map((f) => f.stock))
   const monthSpend = sum(
     data.purchases
       .filter((p) => p.date.slice(0, 7) === todayISO().slice(0, 7))
       .map((p) => p.qty * p.rate),
   )
+
+  const filteredPurchases = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return data.purchases
+    return data.purchases.filter((p) =>
+      `${p.supplier} ${fabricName(data, p.rmId)} ${p.bill}`.toLowerCase().includes(q),
+    )
+  }, [data, search])
+
+  const purchaseTotalAmt = sum(filteredPurchases.map((p) => p.qty * p.rate))
 
   return (
     <div className="flex flex-col gap-4">
@@ -26,13 +40,14 @@ export default function Purchase() {
         <Stat
           label="Fabric stock value"
           value={money(fabricValue)}
-          sub={`${data.fabrics.length} fabric types in the godown`}
+          sub={`${plural(data.fabrics.length, 'fabric type')} in the godown`}
           icon={<PackagePlus className="size-[17px]" />}
+          tone="ink"
         />
         <Stat
           label="Purchased this month"
           value={money(monthSpend)}
-          sub={`${data.purchases.length} purchase entries in all`}
+          sub={`${plural(data.purchases.length, 'purchase entry', 'purchase entries')} in all`}
           icon={<Truck className="size-[17px]" />}
           tone="gold"
         />
@@ -79,31 +94,60 @@ export default function Purchase() {
                   <p className="text-[11.5px] text-slate-500">Measured in {f.unit}</p>
                 </Td>
                 <Td num>
-                  <span className={f.stock <= f.reorder ? 'font-bold text-rose-600' : 'font-semibold'}>
-                    {fmtQty(f.stock)}
-                  </span>{' '}
-                  <span className="text-slate-400">{f.unit}</span>
+                    <span className={f.stock <= f.reorder ? 'font-bold text-rose-600' : 'font-semibold text-ink-900'}>
+                      {fmtQty(f.stock)}
+                    </span>{' '}
+                    <span className="text-slate-400">{f.unit}</span>
                 </Td>
                 <Td num>{money(f.rate)}</Td>
-                <Td num className="font-semibold">
-                  {money(f.stock * f.rate)}
-                </Td>
-                <Td>
-                  <div className="flex items-center gap-2">
-                    <Meter value={f.stock} max={f.reorder * 2} />
-                    <span className="tnum shrink-0 text-[11.5px] text-slate-500">
-                      {fmtQty(f.reorder)}
-                    </span>
-                  </div>
-                </Td>
+                  <Td num className="font-semibold text-ink-900">
+                    {money(f.stock * f.rate)}
+                  </Td>
+                  <Td>
+                    <div className="flex items-center gap-2">
+                      <Meter value={f.stock} max={f.reorder * 2} />
+                      <span className="tnum shrink-0 text-[11.5px] text-slate-500">
+                        {fmtQty(f.reorder)}
+                      </span>
+                    </div>
+                  </Td>
               </Tr>
             ))}
           </tbody>
+          {data.fabrics.length > 0 ? (
+            <Tfoot>
+              <tr>
+                <Td className="font-bold text-ink-900">
+                  Total ({plural(data.fabrics.length, 'fabric')})
+                </Td>
+                <Td num className="font-bold text-ink-900">
+                  {fmtQty(totalFabricQty)}
+                </Td>
+                <Td />
+                <Td num className="font-bold text-ink-900">
+                  {money(fabricValue)}
+                </Td>
+                <Td />
+              </tr>
+            </Tfoot>
+          ) : null}
         </Table>
       </Card>
 
       <Card>
-        <CardHead title="Purchase entries" sub="Raw fabric received into the main godown" />
+        <CardHead
+          title="Purchase entries"
+          sub="Raw fabric received into the main godown"
+          actions={
+            <TextField
+              placeholder="Search supplier, fabric, bill…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              prefixIcon={<Search className="size-4" />}
+              wrapClass="w-60 sm:w-64"
+            />
+          }
+        />
         <Table minWidth={720}>
           <thead>
             <tr>
@@ -117,30 +161,45 @@ export default function Purchase() {
             </tr>
           </thead>
           <tbody>
-            {data.purchases.length === 0 ? (
-              <EmptyRow colSpan={7}>No purchases recorded yet.</EmptyRow>
+            {filteredPurchases.length === 0 ? (
+              <EmptyRow colSpan={7}>
+                {search.trim() ? 'No matching purchase entries.' : 'No purchases recorded yet.'}
+              </EmptyRow>
             ) : (
-              data.purchases.map((p) => (
-                <Tr key={p.id}>
-                  <Td className="whitespace-nowrap text-slate-600">{dateLong(p.date)}</Td>
-                  <Td className="font-semibold text-ink-900">{p.supplier}</Td>
-                  <Td className="text-slate-600">{fabricName(data, p.rmId)}</Td>
-                  <Td num>{fmtQty(p.qty)}</Td>
-                  <Td num>{money(p.rate)}</Td>
-                  <Td num className="font-semibold">
-                    {money(p.qty * p.rate)}
-                  </Td>
-                  <Td>
-                    {p.bill ? (
-                      <Badge tone="grey">{p.bill}</Badge>
-                    ) : (
-                      <span className="text-slate-400">—</span>
-                    )}
-                  </Td>
-                </Tr>
-              ))
-            )}
+                filteredPurchases.map((p) => (
+                  <Tr key={p.id}>
+                    <Td className="whitespace-nowrap text-slate-600">{dateLong(p.date)}</Td>
+                    <Td className="font-semibold text-ink-900">{p.supplier}</Td>
+                    <Td className="text-slate-600">{fabricName(data, p.rmId)}</Td>
+                    <Td num>{fmtQty(p.qty)}</Td>
+                    <Td num>{money(p.rate)}</Td>
+                      <Td num className="font-semibold text-ink-900">
+                        {money(p.qty * p.rate)}
+                      </Td>
+                      <Td>
+                        {p.bill ? (
+                          <Badge tone="grey">{p.bill}</Badge>
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </Td>
+                  </Tr>
+                ))
+              )}
           </tbody>
+          {filteredPurchases.length > 0 ? (
+            <Tfoot>
+              <tr>
+                <Td className="font-bold text-ink-900" colSpan={5}>
+                  Showing {plural(filteredPurchases.length, 'entry', 'entries')}
+                </Td>
+                <Td num className="font-bold text-ink-900">
+                  {money(purchaseTotalAmt)}
+                </Td>
+                <Td />
+              </tr>
+            </Tfoot>
+          ) : null}
         </Table>
       </Card>
     </div>

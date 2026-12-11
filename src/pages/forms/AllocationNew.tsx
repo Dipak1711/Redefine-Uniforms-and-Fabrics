@@ -40,61 +40,63 @@ export default function AllocationNew() {
       title="Allocate stock to a school"
       sub="Record what is set aside and which counter will sell it"
       icon={<Layers className="size-[18px]" />}
-      width="max-w-2xl"
+      onSubmit={submit}
       footer={
         <>
-          <Button variant="ghost" onClick={() => navigate('/schools')}>
-            Cancel
-          </Button>
-          <Button variant="gold" onClick={submit}>
-            Record allocation
-          </Button>
-        </>
+            <Button type="button" variant="ghost" onClick={() => navigate('/schools')}>
+              Cancel
+            </Button>
+              <Button type="submit" variant="gold">
+                Record allocation
+              </Button>
+            </>
       }
     >
-      <Notice tone="gold">
-        This records the plan. Move the actual pieces to that counter from{' '}
-        <b>Godown Stock → Transfer</b>, so billing there draws from the right balance.
-      </Notice>
+            <Notice tone="gold">
+              This records the plan. Move the actual pieces to that counter from{' '}
+              <b>Godown Stock → Transfer</b>, so billing there draws from the right balance.
+            </Notice>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          label="School"
-          value={form.schoolId}
-          onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
-        >
-          {data.schools.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          label="Will be sold from"
-          value={form.locationId}
-          onChange={(e) => setForm({ ...form, locationId: e.target.value })}
-        >
-          {data.locations.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-
-      <TextField
-        label="Pieces allocated"
-        inputMode="numeric"
-        value={form.qty}
-        onChange={(e) => setForm({ ...form, qty: e.target.value })}
-      />
-
-      <TextArea
-        label="What it covers"
-        placeholder="e.g. Shirt + Pinafore sets, sizes 24–34, camp day 1 & 2"
-        value={form.note}
-        onChange={(e) => setForm({ ...form, note: e.target.value })}
-      />
-    </FormPage>
-  )
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                <SelectField
+                  label="School"
+                  value={form.schoolId}
+                  onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
+                >
+                  {data.schools.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label="Will be sold from"
+                  value={form.locationId}
+                  onChange={(e) => setForm({ ...form, locationId: e.target.value })}
+                >
+                  {data.locations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <TextField
+                  label="Pieces allocated"
+                  required
+                  inputMode="numeric"
+                  placeholder="e.g. 250"
+                  value={form.qty}
+                  onChange={(e) => setForm({ ...form, qty: e.target.value })}
+                  autoFocus
+                />
+                <TextArea
+                  label="What it covers"
+                  placeholder="e.g. Shirt + Pinafore sets, sizes 24–34, camp day 1 & 2"
+                  value={form.note}
+                  onChange={(e) => setForm({ ...form, note: e.target.value })}
+                  wrapClass="sm:col-span-2 lg:col-span-3"
+                />
+              </div>
+            </FormPage>
+            )
 }
